@@ -277,62 +277,62 @@ const ServicesSection: React.FC<ServicesSectionProps> = ({ vendorId, onBookNow, 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filteredServices.slice(0, 8).map((service: any) => (
             <div key={service.id} className="flex p-2.5 rounded-xl hover:shadow-sm transition-shadow relative" style={{ border: '1px solid #00000080', background: 'linear-gradient(90deg, #EBF3FD 0%, #FFFFFF 100%)' }}>
-              <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100 mr-3">
-                <Image src={service.image} alt={service.name} fill className="object-cover" />
-              </div>
-
-              <div className="flex flex-col flex-1 py-0.5 justify-center">
-                <div className="flex justify-between items-start mb-1">
-                  <h4 className="font-medium text-black text-sm sm:text-base pr-2">{service.name}</h4>
-                  {service.discountedPrice && service.discountedPrice < service.price && (
-                    <span className="bg-black text-white text-[10px] px-2 py-0.5 rounded-full font-medium whitespace-nowrap">
-                      Save {Math.round(((service.price - service.discountedPrice) / service.price) * 100)}%
-                    </span>
-                  )}
+                <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-lg overflow-hidden flex-shrink-0 mr-3">
+                  <Image src={service.image} alt={service.name} fill className="object-fill" />
                 </div>
 
-                <div className="flex items-center gap-1.5 mb-1">
-                  <Image src="/images/clock (20).png" alt="Time" width={12} height={12} />
-                  <span className="text-xs text-black">{service.duration} mins</span>
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
-                    <Image src="/images/rupee (2) 1.png" alt="Price" width={12} height={12} />
-                    <span className="text-xs sm:text-sm text-black">
-                      {service.discountedPrice && service.discountedPrice < service.price ? (
-                        <>
-                          <span className="line-through text-black mr-1">{service.price}/-</span>
-                          <span className="font-bold">{service.discountedPrice}/-</span>
-                        </>
-                      ) : (
-                        <span className="font-bold">{service.price}/-</span>
-                      )}
-                    </span>
+                <div className="flex flex-col flex-1 py-0.5 justify-center">
+                  <div className="flex justify-between items-start mb-1">
+                    <h4 className="font-medium text-black text-sm sm:text-base pr-2">{service.name}</h4>
+                    {service.discountedPrice && service.discountedPrice < service.price && (
+                      <span className="bg-black text-white text-[10px] px-2 py-0.5 rounded-full font-medium whitespace-nowrap">
+                        Save {Math.round(((service.price - service.discountedPrice) / service.price) * 100)}%
+                      </span>
+                    )}
                   </div>
 
-                  <button
-                    onClick={(e) => handleBook(e, service)}
-                    disabled={isSubscriptionExpired}
-                    className={`border h-7 md:h-8 px-2.5 md:px-4 text-[11px] md:text-sm font-medium flex justify-center items-center gap-1 transition-colors rounded-none rounded-tr-xl rounded-bl-xl ${isSubscriptionExpired ? "opacity-50 cursor-not-allowed bg-gray-100 border-gray-300 text-black" : "hover:bg-gray-50"
-                      }`}
-                    style={!isSubscriptionExpired ? { borderColor: '#422A3C', color: '#422A3C' } : {}}
-                  >
-                    <Plus className="w-2.5 h-2.5 md:w-3 md:h-3" /> Add
-                  </button>
-                </div>
+                  <div className="flex items-center gap-1.5 mb-1">
+                    <Image src="/images/clock (20).png" alt="Time" width={12} height={12} />
+                    <span className="text-xs text-black">{service.duration} mins</span>
+                  </div>
 
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1.5">
+                      <Image src="/images/rupee (2) 1.png" alt="Price" width={12} height={12} />
+                      <span className="text-xs sm:text-sm text-black">
+                        {service.discountedPrice && service.discountedPrice < service.price ? (
+                          <>
+                            <span className="line-through text-black mr-1">{service.price}/-</span>
+                            <span className="font-bold">{service.discountedPrice}/-</span>
+                          </>
+                        ) : (
+                          <span className="font-bold">{service.price}/-</span>
+                        )}
+                      </span>
+                    </div>
+
+                    <button
+                      onClick={(e) => handleBook(e, service)}
+                      disabled={isSubscriptionExpired}
+                      className={`border h-7 md:h-8 px-2.5 md:px-4 text-[11px] md:text-sm font-medium flex justify-center items-center gap-1 transition-colors rounded-none rounded-tr-xl rounded-bl-xl ${isSubscriptionExpired ? "opacity-50 cursor-not-allowed bg-gray-100 border-gray-300 text-black" : "hover:bg-gray-50"
+                        }`}
+                      style={!isSubscriptionExpired ? { borderColor: '#422A3C', color: '#422A3C' } : {}}
+                    >
+                      <Plus className="w-2.5 h-2.5 md:w-3 md:h-3" /> Add
+                    </button>
+                  </div>
+
+                </div>
               </div>
-            </div>
           ))}
-        </div>
-      ) : (
-        <div className="text-center py-8">
-          <p className="text-black">No services available in this category.</p>
-        </div>
+            </div>
+          ) : (
+          <div className="text-center py-8">
+            <p className="text-black">No services available in this category.</p>
+          </div>
       )}
-    </section>
-  );
+        </section>
+      );
 };
 
-export default ServicesSection;
+      export default ServicesSection;

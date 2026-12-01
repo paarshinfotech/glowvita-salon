@@ -547,7 +547,7 @@ const ServiceFormModal = ({ isOpen, onClose, service, type }: ServiceFormModalPr
               src={formData.image}
               alt="Service Preview"
               fill
-              className="object-cover"
+              className="object-fill"
             />
           </div>
         )}
@@ -567,162 +567,162 @@ const ServiceFormModal = ({ isOpen, onClose, service, type }: ServiceFormModalPr
         </Button>
       </DialogFooter>
     </div>
-  );
+      );
 
   const renderAdvancedTab = () => (
-    <div className="space-y-4">
-      <div className="space-y-2">
-        <Label>Staff</Label>
-        <div className="p-4 border rounded-md max-h-48 overflow-y-auto space-y-2">
-          {staffLoading ? <p>Loading staff...</p> : staffList.length > 0 ? (
-            <>
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="staff-all"
-                  checked={formData.staff?.length === staffList.length}
-                  onCheckedChange={(checked) =>
-                    handleSelectChange("staff", checked ? staffList.map((s: any) => s._id) : [])
-                  }
-                />
-                <Label htmlFor="staff-all" className="font-semibold">
-                  Select All Staff
-                </Label>
-              </div>
-              {staffList.map((staff: any) => (
-                <div key={staff._id} className="flex items-center space-x-2">
+      <div className="space-y-4">
+        <div className="space-y-2">
+          <Label>Staff</Label>
+          <div className="p-4 border rounded-md max-h-48 overflow-y-auto space-y-2">
+            {staffLoading ? <p>Loading staff...</p> : staffList.length > 0 ? (
+              <>
+                <div className="flex items-center space-x-2">
                   <Checkbox
-                    id={`staff-${staff._id}`}
-                    checked={(formData.staff as string[])?.includes(staff._id) || false}
+                    id="staff-all"
+                    checked={formData.staff?.length === staffList.length}
                     onCheckedChange={(checked) =>
-                      handleCheckboxChange("staff", staff._id, !!checked)
+                      handleSelectChange("staff", checked ? staffList.map((s: any) => s._id) : [])
                     }
                   />
-                  <Label htmlFor={`staff-${staff._id}`}>{staff.fullName}</Label>
-                </div>
-              ))}
-            </>
-          ) : <p>No staff found. Please add staff members first.</p>}
-        </div>
-      </div>
-      <div className="flex items-center space-x-2">
-        <Switch
-          id="commission"
-          checked={formData.commission || false}
-          onCheckedChange={(checked) => handleSelectChange("commission", checked)}
-        />
-        <Label htmlFor="commission">Enable Staff Commission</Label>
-      </div>
-      <div className="grid grid-cols-1 gap-4">
-        <div className="p-4 border rounded-md space-y-2">
-          <div className="flex items-center space-x-2">
-            <Switch
-              id="home-service"
-              checked={formData.homeService?.available || false}
-              onCheckedChange={(checked) =>
-                handleNestedChange("homeService", "available", checked)
-              }
-            />
-            <Label htmlFor="home-service">Home Service</Label>
-          </div>
-          {formData.homeService?.available && (
-            <Input
-              placeholder="Additional Charges (₹)"
-              type="number"
-              value={formData.homeService?.charges || ""}
-              onChange={(e) =>
-                handleNestedChange("homeService", "charges", Number(e.target.value))
-              }
-            />
-          )}
-        </div>
-      </div>
-      <div className="space-y-2">
-        <Label>Add-ons</Label>
-        <div className="p-4 border rounded-md max-h-48 overflow-y-auto space-y-2">
-          {addOnsLoading ? <p>Loading add-ons...</p> : availableAddOns.length > 0 ? (
-            <>
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="addons-all"
-                  checked={formData.addOns?.length === availableAddOns.length}
-                  onCheckedChange={(checked) =>
-                    handleSelectChange("addOns", checked ? availableAddOns.map((a: any) => a._id) : [])
-                  }
-                />
-                <Label htmlFor="addons-all" className="font-semibold">
-                  Select All Add-ons
-                </Label>
-              </div>
-              {availableAddOns.map((addon: any) => (
-                <div key={addon._id} className="flex items-center space-x-2">
-                  <Checkbox
-                    id={`addon-${addon._id}`}
-                    checked={(formData.addOns as string[])?.includes(addon._id) || false}
-                    onCheckedChange={(checked) =>
-                      handleCheckboxChange("addOns", addon._id, !!checked)
-                    }
-                  />
-                  <Label htmlFor={`addon-${addon._id}`}>
-                    {addon.name} (₹{addon.price})
+                  <Label htmlFor="staff-all" className="font-semibold">
+                    Select All Staff
                   </Label>
                 </div>
-              ))}
-            </>
-          ) : (
-            <div className="text-center py-2">
-              <p className="text-sm text-muted-foreground mb-2">No add-ons found.</p>
-              <Link href="/add-ons">
-                <Button variant="outline" size="sm">Create Add-ons</Button>
-              </Link>
-            </div>
-          )}
+                {staffList.map((staff: any) => (
+                  <div key={staff._id} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={`staff-${staff._id}`}
+                      checked={(formData.staff as string[])?.includes(staff._id) || false}
+                      onCheckedChange={(checked) =>
+                        handleCheckboxChange("staff", staff._id, !!checked)
+                      }
+                    />
+                    <Label htmlFor={`staff-${staff._id}`}>{staff.fullName}</Label>
+                  </div>
+                ))}
+              </>
+            ) : <p>No staff found. Please add staff members first.</p>}
+          </div>
         </div>
+        <div className="flex items-center space-x-2">
+          <Switch
+            id="commission"
+            checked={formData.commission || false}
+            onCheckedChange={(checked) => handleSelectChange("commission", checked)}
+          />
+          <Label htmlFor="commission">Enable Staff Commission</Label>
+        </div>
+        <div className="grid grid-cols-1 gap-4">
+          <div className="p-4 border rounded-md space-y-2">
+            <div className="flex items-center space-x-2">
+              <Switch
+                id="home-service"
+                checked={formData.homeService?.available || false}
+                onCheckedChange={(checked) =>
+                  handleNestedChange("homeService", "available", checked)
+                }
+              />
+              <Label htmlFor="home-service">Home Service</Label>
+            </div>
+            {formData.homeService?.available && (
+              <Input
+                placeholder="Additional Charges (₹)"
+                type="number"
+                value={formData.homeService?.charges || ""}
+                onChange={(e) =>
+                  handleNestedChange("homeService", "charges", Number(e.target.value))
+                }
+              />
+            )}
+          </div>
+        </div>
+        <div className="space-y-2">
+          <Label>Add-ons</Label>
+          <div className="p-4 border rounded-md max-h-48 overflow-y-auto space-y-2">
+            {addOnsLoading ? <p>Loading add-ons...</p> : availableAddOns.length > 0 ? (
+              <>
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id="addons-all"
+                    checked={formData.addOns?.length === availableAddOns.length}
+                    onCheckedChange={(checked) =>
+                      handleSelectChange("addOns", checked ? availableAddOns.map((a: any) => a._id) : [])
+                    }
+                  />
+                  <Label htmlFor="addons-all" className="font-semibold">
+                    Select All Add-ons
+                  </Label>
+                </div>
+                {availableAddOns.map((addon: any) => (
+                  <div key={addon._id} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={`addon-${addon._id}`}
+                      checked={(formData.addOns as string[])?.includes(addon._id) || false}
+                      onCheckedChange={(checked) =>
+                        handleCheckboxChange("addOns", addon._id, !!checked)
+                      }
+                    />
+                    <Label htmlFor={`addon-${addon._id}`}>
+                      {addon.name} (₹{addon.price})
+                    </Label>
+                  </div>
+                ))}
+              </>
+            ) : (
+              <div className="text-center py-2">
+                <p className="text-sm text-muted-foreground mb-2">No add-ons found.</p>
+                <Link href="/add-ons">
+                  <Button variant="outline" size="sm">Create Add-ons</Button>
+                </Link>
+              </div>
+            )}
+          </div>
+        </div>
+        <DialogFooter className="flex justify-end pt-4">
+          <Button variant="outline" onClick={onClose} disabled={isSaving}>
+            Cancel
+          </Button>
+          <Button onClick={handleNextTab}>
+            Next
+          </Button>
+        </DialogFooter>
       </div>
-      <DialogFooter className="flex justify-end pt-4">
-        <Button variant="outline" onClick={onClose} disabled={isSaving}>
-          Cancel
-        </Button>
-        <Button onClick={handleNextTab}>
-          Next
-        </Button>
-      </DialogFooter>
-    </div>
-  );
+      );
 
   const renderBookingTab = () => (
-    <div className="space-y-4">
-      <div className="flex items-center space-x-2">
-        <Switch
-          id="onlineBooking"
-          checked={formData.onlineBooking || false}
-          onCheckedChange={(checked) => handleSelectChange("onlineBooking", checked)}
-        />
-        <Label htmlFor="onlineBooking">Enable Online Booking</Label>
-      </div>
-      {formErrors.length > 0 && (
-        <div className="p-3 bg-red-50 border border-red-200 rounded-md">
-          <p className="text-sm font-semibold text-red-600 mb-1 flex items-center">
-            <AlertCircle className="w-4 h-4 mr-1" /> Please fix the following errors:
-          </p>
-          <ul className="list-disc list-inside text-xs text-red-600 space-y-1">
-            {formErrors.map((error, idx) => (
-              <li key={idx}>{error}</li>
-            ))}
-          </ul>
+      <div className="space-y-4">
+        <div className="flex items-center space-x-2">
+          <Switch
+            id="onlineBooking"
+            checked={formData.onlineBooking || false}
+            onCheckedChange={(checked) => handleSelectChange("onlineBooking", checked)}
+          />
+          <Label htmlFor="onlineBooking">Enable Online Booking</Label>
         </div>
-      )}
-      <DialogFooter className="flex justify-end pt-4">
-        <Button variant="outline" onClick={onClose} disabled={isSaving}>
-          Cancel
-        </Button>
-        <Button onClick={handleSave} disabled={isSaving}>
-          {isSaving ? "Saving..." : "Save Service"}
-        </Button>
-      </DialogFooter>
-    </div>
-  );
+        {formErrors.length > 0 && (
+          <div className="p-3 bg-red-50 border border-red-200 rounded-md">
+            <p className="text-sm font-semibold text-red-600 mb-1 flex items-center">
+              <AlertCircle className="w-4 h-4 mr-1" /> Please fix the following errors:
+            </p>
+            <ul className="list-disc list-inside text-xs text-red-600 space-y-1">
+              {formErrors.map((error, idx) => (
+                <li key={idx}>{error}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <DialogFooter className="flex justify-end pt-4">
+          <Button variant="outline" onClick={onClose} disabled={isSaving}>
+            Cancel
+          </Button>
+          <Button onClick={handleSave} disabled={isSaving}>
+            {isSaving ? "Saving..." : "Save Service"}
+          </Button>
+        </DialogFooter>
+      </div>
+      );
 
-  if (type === "view") {
+      if (type === "view") {
     return (
       <Dialog open={isOpen} onOpenChange={onClose}>
         <DialogContent className="max-w-3xl w-[90vw] h-auto max-h-[90vh] p-0 overflow-hidden flex flex-col rounded-2xl shadow-2xl">
@@ -745,193 +745,193 @@ const ServiceFormModal = ({ isOpen, onClose, service, type }: ServiceFormModalPr
             {/* Service Image Section */}
             <div className="mb-4">
               {(service?.image || service?.serviceImage) ? (
-                <div className="relative w-48 h-48 mx-auto rounded-lg overflow-hidden shadow-md border">
-                  <Image
-                    src={service.image || service.serviceImage || ""}
-                    alt={service?.name || 'Service image'}
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-              ) : (
-                <div className="w-48 h-48 mx-auto rounded-lg bg-muted flex flex-col items-center justify-center border border-dashed">
-                  <Scissors className="h-10 w-10 text-muted-foreground/30 mb-2" />
-                  <span className="text-sm text-muted-foreground">No Image Available</span>
-                </div>
+                  <div className="relative w-48 h-48 mx-auto rounded-lg overflow-hidden shadow-md border">
+                    <Image
+                      src={service.image || service.serviceImage || ""}
+                      alt={service?.name || 'Service image'}
+                      fill
+                      className="object-fill"
+                    />
+                  </div>
+                  ) : (
+                  <div className="w-48 h-48 mx-auto rounded-lg bg-muted flex flex-col items-center justify-center border border-dashed">
+                    <Scissors className="h-10 w-10 text-muted-foreground/30 mb-2" />
+                    <span className="text-sm text-muted-foreground">No Image Available</span>
+                  </div>
               )}
-            </div>
+                </div>
 
             {/* Service Information Grid */}
-            <div className="space-y-4">
-              {/* Basic Information */}
-              <div>
-                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2 pb-1.5 border-b">
-                  Basic Information
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2">
-                  <div className="flex items-start justify-between py-1.5">
-                    <span className="text-sm font-medium text-muted-foreground">Service Name:</span>
-                    <span className="text-sm font-semibold text-right max-w-[60%]">{service?.name || 'N/A'}</span>
-                  </div>
-                  <div className="flex items-start justify-between py-1.5">
-                    <span className="text-sm font-medium text-muted-foreground">Category:</span>
-                    <span className="text-sm font-semibold text-right max-w-[60%]">{service?.categoryName || 'Uncategorized'}</span>
-                  </div>
-                  <div className="flex items-start justify-between py-1.5">
-                    <span className="text-sm font-medium text-muted-foreground">Duration:</span>
-                    <span className="text-sm font-semibold">{service?.duration || 0} minutes</span>
-                  </div>
-                  <div className="flex items-start justify-between py-1.5">
-                    <span className="text-sm font-medium text-muted-foreground">Gender:</span>
-                    <span className="text-sm font-semibold capitalize">{service?.gender || 'Unisex'}</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Pricing Information */}
-              <div>
-                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2 pb-1.5 border-b">
-                  Pricing
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2">
-                  <div className="flex items-start justify-between py-1.5">
-                    <span className="text-sm font-medium text-muted-foreground">Price:</span>
-                    <span className="text-sm font-bold text-primary">₹{service?.price?.toFixed(2) || '0.00'}</span>
-                  </div>
-                  <div className="flex items-start justify-between py-1.5">
-                    <span className="text-sm font-medium text-muted-foreground">Discounted Price:</span>
-                    <span className="text-sm font-bold text-primary">
-                      {service?.discountedPrice ? `₹${service.discountedPrice.toFixed(2)}` : 'N/A'}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Service Features */}
-              <div>
-                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2 pb-1.5 border-b">
-                  Features
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2">
-                  <div className="flex items-start justify-between py-1.5">
-                    <span className="text-sm font-medium text-muted-foreground">Online Booking:</span>
-                    <span className="text-sm font-semibold">{service?.onlineBooking ? 'Enabled' : 'Disabled'}</span>
-                  </div>
-                  <div className="flex items-start justify-between py-1.5">
-                    <span className="text-sm font-medium text-muted-foreground">Staff Commission:</span>
-                    <span className="text-sm font-semibold">{service?.commission ? 'Enabled' : 'Disabled'}</span>
-                  </div>
-                  <div className="flex items-start justify-between py-1.5">
-                    <span className="text-sm font-medium text-muted-foreground">Home Service:</span>
-                    <span className="text-sm font-semibold">
-                      {service?.homeService?.available ? `₹${service.homeService.charges || 0}` : 'Not Available'}
-                    </span>
-                  </div>
-
-                </div>
-              </div>
-
-              {/* Description */}
-              {service?.description && (
+              <div className="space-y-4">
+                {/* Basic Information */}
                 <div>
                   <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2 pb-1.5 border-b">
-                    Description
+                    Basic Information
                   </h3>
-                  <p className="text-sm text-foreground/80 leading-relaxed bg-muted/30 p-3 rounded-lg">
-                    {service.description}
-                  </p>
-                </div>
-              )}
-
-              {/* Add-ons */}
-              {service?.addOns && service.addOns.length > 0 && (
-                <div>
-                  <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2 pb-1.5 border-b">
-                    Available Add-ons
-                  </h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {service.addOns.map((addonId: string) => {
-                      const addon = availableAddOns.find((a: any) => a._id === addonId);
-                      return addon ? (
-                        <div key={addonId} className="flex items-center justify-between p-2.5 bg-muted/50 rounded-lg border">
-                          <span className="text-sm font-medium">{addon.name}</span>
-                          <span className="text-sm font-bold text-primary">₹{addon.price}</span>
-                        </div>
-                      ) : null;
-                    })}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2">
+                    <div className="flex items-start justify-between py-1.5">
+                      <span className="text-sm font-medium text-muted-foreground">Service Name:</span>
+                      <span className="text-sm font-semibold text-right max-w-[60%]">{service?.name || 'N/A'}</span>
+                    </div>
+                    <div className="flex items-start justify-between py-1.5">
+                      <span className="text-sm font-medium text-muted-foreground">Category:</span>
+                      <span className="text-sm font-semibold text-right max-w-[60%]">{service?.categoryName || 'Uncategorized'}</span>
+                    </div>
+                    <div className="flex items-start justify-between py-1.5">
+                      <span className="text-sm font-medium text-muted-foreground">Duration:</span>
+                      <span className="text-sm font-semibold">{service?.duration || 0} minutes</span>
+                    </div>
+                    <div className="flex items-start justify-between py-1.5">
+                      <span className="text-sm font-medium text-muted-foreground">Gender:</span>
+                      <span className="text-sm font-semibold capitalize">{service?.gender || 'Unisex'}</span>
+                    </div>
                   </div>
                 </div>
-              )}
+
+                {/* Pricing Information */}
+                <div>
+                  <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2 pb-1.5 border-b">
+                    Pricing
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2">
+                    <div className="flex items-start justify-between py-1.5">
+                      <span className="text-sm font-medium text-muted-foreground">Price:</span>
+                      <span className="text-sm font-bold text-primary">₹{service?.price?.toFixed(2) || '0.00'}</span>
+                    </div>
+                    <div className="flex items-start justify-between py-1.5">
+                      <span className="text-sm font-medium text-muted-foreground">Discounted Price:</span>
+                      <span className="text-sm font-bold text-primary">
+                        {service?.discountedPrice ? `₹${service.discountedPrice.toFixed(2)}` : 'N/A'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Service Features */}
+                <div>
+                  <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2 pb-1.5 border-b">
+                    Features
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2">
+                    <div className="flex items-start justify-between py-1.5">
+                      <span className="text-sm font-medium text-muted-foreground">Online Booking:</span>
+                      <span className="text-sm font-semibold">{service?.onlineBooking ? 'Enabled' : 'Disabled'}</span>
+                    </div>
+                    <div className="flex items-start justify-between py-1.5">
+                      <span className="text-sm font-medium text-muted-foreground">Staff Commission:</span>
+                      <span className="text-sm font-semibold">{service?.commission ? 'Enabled' : 'Disabled'}</span>
+                    </div>
+                    <div className="flex items-start justify-between py-1.5">
+                      <span className="text-sm font-medium text-muted-foreground">Home Service:</span>
+                      <span className="text-sm font-semibold">
+                        {service?.homeService?.available ? `₹${service.homeService.charges || 0}` : 'Not Available'}
+                      </span>
+                    </div>
+
+                  </div>
+                </div>
+
+                {/* Description */}
+                {service?.description && (
+                  <div>
+                    <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2 pb-1.5 border-b">
+                      Description
+                    </h3>
+                    <p className="text-sm text-foreground/80 leading-relaxed bg-muted/30 p-3 rounded-lg">
+                      {service.description}
+                    </p>
+                  </div>
+                )}
+
+                {/* Add-ons */}
+                {service?.addOns && service.addOns.length > 0 && (
+                  <div>
+                    <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2 pb-1.5 border-b">
+                      Available Add-ons
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {service.addOns.map((addonId: string) => {
+                        const addon = availableAddOns.find((a: any) => a._id === addonId);
+                        return addon ? (
+                          <div key={addonId} className="flex items-center justify-between p-2.5 bg-muted/50 rounded-lg border">
+                            <span className="text-sm font-medium">{addon.name}</span>
+                            <span className="text-sm font-bold text-primary">₹{addon.price}</span>
+                          </div>
+                        ) : null;
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
 
-          <DialogFooter className="px-5 py-3 border-t bg-muted/30">
-            <Button variant="outline" onClick={onClose} className="px-6">
-              Close
-            </Button>
-          </DialogFooter>
+            <DialogFooter className="px-5 py-3 border-t bg-muted/30">
+              <Button variant="outline" onClick={onClose} className="px-6">
+                Close
+              </Button>
+            </DialogFooter>
         </DialogContent>
       </Dialog>
-    );
+      );
   }
 
-  return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent
-        className="max-w-3xl w-[90vw] h-auto max-h-[90vh] p-0 overflow-hidden flex flex-col rounded-2xl shadow-2xl border-none"
-        onInteractOutside={(e) => e.preventDefault()}
-        onEscapeKeyDown={(e) => e.preventDefault()}
-      >
-        <DialogHeader className="px-5 pt-5 pb-4 border-b sticky top-0 bg-background z-10">
-          <DialogTitle className="text-lg">
-            {type === "add" ? "New Service" : type === "edit" ? "Edit Service" : "Service Details"}
-          </DialogTitle>
-          <DialogDescription>
-            {type === "add"
-              ? "Create a new service for your salon"
-              : type === "edit"
-                ? "Edit service details"
-                : "View service information"}
-          </DialogDescription>
-        </DialogHeader>
-        <div className="flex-1 overflow-y-auto px-5 pb-5 -mt-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-          <Tabs
-            value={activeTab}
-            onValueChange={setActiveTab}
-            className="flex-grow flex flex-col overflow-hidden"
-          >
-            <TabsList className="grid w-full grid-cols-3 mb-6 sticky top-0 bg-background z-10 pt-2">
-              <TabsTrigger value="basic">Basic Info</TabsTrigger>
-              <TabsTrigger value="advanced">
-                Advanced
-              </TabsTrigger>
-              <TabsTrigger value="booking">
-                Booking
-              </TabsTrigger>
-            </TabsList>
-            <div className="pr-1">
-              <TabsContent value="basic">{renderBasicInfoTab()}</TabsContent>
-              <TabsContent value="advanced">{renderAdvancedTab()}</TabsContent>
-              <TabsContent value="booking">{renderBookingTab()}</TabsContent>
-            </div>
-          </Tabs>
-        </div>
-        <AddItemModal
-          isOpen={isCategoryModalOpen}
-          onClose={() => setIsCategoryModalOpen(false)}
-          onItemCreated={handleCategoryCreated}
-          itemType="Category"
-        />
-        <AddItemModal
-          isOpen={isServiceModalOpen}
-          onClose={() => setIsServiceModalOpen(false)}
-          onItemCreated={handleServiceCreated}
-          itemType="Service"
-          categoryId={selectedCategoryId}
-        />
-      </DialogContent>
-    </Dialog>
-  );
+      return (
+      <Dialog open={isOpen} onOpenChange={onClose}>
+        <DialogContent
+          className="max-w-3xl w-[90vw] h-auto max-h-[90vh] p-0 overflow-hidden flex flex-col rounded-2xl shadow-2xl border-none"
+          onInteractOutside={(e) => e.preventDefault()}
+          onEscapeKeyDown={(e) => e.preventDefault()}
+        >
+          <DialogHeader className="px-5 pt-5 pb-4 border-b sticky top-0 bg-background z-10">
+            <DialogTitle className="text-lg">
+              {type === "add" ? "New Service" : type === "edit" ? "Edit Service" : "Service Details"}
+            </DialogTitle>
+            <DialogDescription>
+              {type === "add"
+                ? "Create a new service for your salon"
+                : type === "edit"
+                  ? "Edit service details"
+                  : "View service information"}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex-1 overflow-y-auto px-5 pb-5 -mt-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+            <Tabs
+              value={activeTab}
+              onValueChange={setActiveTab}
+              className="flex-grow flex flex-col overflow-hidden"
+            >
+              <TabsList className="grid w-full grid-cols-3 mb-6 sticky top-0 bg-background z-10 pt-2">
+                <TabsTrigger value="basic">Basic Info</TabsTrigger>
+                <TabsTrigger value="advanced">
+                  Advanced
+                </TabsTrigger>
+                <TabsTrigger value="booking">
+                  Booking
+                </TabsTrigger>
+              </TabsList>
+              <div className="pr-1">
+                <TabsContent value="basic">{renderBasicInfoTab()}</TabsContent>
+                <TabsContent value="advanced">{renderAdvancedTab()}</TabsContent>
+                <TabsContent value="booking">{renderBookingTab()}</TabsContent>
+              </div>
+            </Tabs>
+          </div>
+          <AddItemModal
+            isOpen={isCategoryModalOpen}
+            onClose={() => setIsCategoryModalOpen(false)}
+            onItemCreated={handleCategoryCreated}
+            itemType="Category"
+          />
+          <AddItemModal
+            isOpen={isServiceModalOpen}
+            onClose={() => setIsServiceModalOpen(false)}
+            onItemCreated={handleServiceCreated}
+            itemType="Service"
+            categoryId={selectedCategoryId}
+          />
+        </DialogContent>
+      </Dialog>
+      );
 };
 
-export default ServiceFormModal;
+      export default ServiceFormModal;

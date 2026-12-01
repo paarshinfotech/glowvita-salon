@@ -711,595 +711,595 @@ export function Step1_Services({
                     {/* Selected Badge Removed */}
 
                     {/* Image Section */}
-                    <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-lg overflow-hidden flex-shrink-0 mr-3 border border-gray-200">
-                      <Image
-                        src={service.image || `https://picsum.photos/seed/${service.name}/200/200.png`}
-                        alt={service.name}
-                        fill
-                        className="object-fill"
-                        data-ai-hint="beauty service"
-                        onError={(e) => {
-                          const target = e.target as HTMLImageElement;
-                          target.src = `https://picsum.photos/seed/${service.name}/200/200.png`;
-                        }}
-                      />
-                    </div>
-
-                    {/* Content Section */}
-                    <div className="flex flex-col flex-1 py-1">
-                      <div className="flex justify-between items-start mb-2 gap-2">
-                        <div className="flex flex-col">
-                          <h4 className="font-medium text-black text-sm sm:text-base pr-2">{service.name}</h4>
-                          {!isApplicable && (
-                            <span className="text-[10px] text-red-500 font-medium">Not eligible for this offer</span>
-                          )}
-                        </div>
-                        {service.discountedPrice && parseFloat(String(service.discountedPrice)) < parseFloat(String(service.price)) && (
-                          <span className="shrink-0 bg-black text-white text-[10px] px-2 py-0.5 rounded-full font-medium whitespace-nowrap">
-                            Save {Math.round(((parseFloat(String(service.price)) - parseFloat(String(service.discountedPrice))) / parseFloat(String(service.price))) * 100)}%
-                          </span>
-                        )}
+                      <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-lg overflow-hidden flex-shrink-0 mr-3 border border-gray-200">
+                        <Image
+                          src={service.image || `https://picsum.photos/seed/${service.name}/200/200.png`}
+                          alt={service.name}
+                          fill
+                          className="object-fill"
+                          data-ai-hint="beauty service"
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            target.src = `https://picsum.photos/seed/${service.name}/200/200.png`;
+                          }}
+                        />
                       </div>
 
-                      <div className="flex items-center gap-1.5 mb-1.5">
-                        <Image src="/images/clock (20).png" alt="Time" width={14} height={14} />
-                        <span className="text-xs text-black">{service.duration}</span>
-                      </div>
-
-                      <div className="flex items-center justify-between mt-auto">
-                        <div className="flex items-center gap-1.5">
-                          <Image src="/images/rupee (2) 1.png" alt="Price" width={14} height={14} />
-                          <span className="text-xs sm:text-sm text-black">
-                            {service.discountedPrice && parseFloat(String(service.discountedPrice)) < parseFloat(String(service.price)) ? (
-                              <>
-                                <span className="line-through text-black mr-1">{service.price}/-</span>
-                                <span className="font-bold">{service.discountedPrice}/-</span>
-                              </>
-                            ) : (
-                              <span className="font-bold">{service.price}/-</span>
+                      {/* Content Section */}
+                      <div className="flex flex-col flex-1 py-1">
+                        <div className="flex justify-between items-start mb-2 gap-2">
+                          <div className="flex flex-col">
+                            <h4 className="font-medium text-black text-sm sm:text-base pr-2">{service.name}</h4>
+                            {!isApplicable && (
+                              <span className="text-[10px] text-red-500 font-medium">Not eligible for this offer</span>
                             )}
-                          </span>
+                          </div>
+                          {service.discountedPrice && parseFloat(String(service.discountedPrice)) < parseFloat(String(service.price)) && (
+                            <span className="shrink-0 bg-black text-white text-[10px] px-2 py-0.5 rounded-full font-medium whitespace-nowrap">
+                              Save {Math.round(((parseFloat(String(service.price)) - parseFloat(String(service.discountedPrice))) / parseFloat(String(service.price))) * 100)}%
+                            </span>
+                          )}
                         </div>
 
-                        <button
-                          onClick={(e) => { e.stopPropagation(); if (isApplicable) handleSelectService(service); }}
-                          disabled={!isApplicable}
-                          className={cn(
-                            'border h-7 md:h-8 px-2.5 md:px-4 text-[11px] md:text-sm font-medium flex justify-center items-center gap-1 transition-colors rounded-none rounded-tr-xl rounded-bl-xl whitespace-nowrap',
-                            isSelected ? 'bg-[#087326]/10 border-[#087326] text-[#087326]' : (isApplicable ? 'hover:bg-gray-50' : 'bg-gray-100 cursor-not-allowed text-gray-400')
-                          )}
-                          style={isSelected ? { color: '#087326', borderColor: '#087326', backgroundColor: 'rgba(8, 115, 38, 0.1)' } : (isApplicable ? { borderColor: '#422A3C', color: '#422A3C' } : { borderColor: '#9ca3af', color: '#9ca3af' })}
-                          title={!isApplicable ? "This offer is not applicable for this service." : ""}
-                        >
-                          {isSelected ? <><Image src="/images/check 1.png" alt="Selected" width={14} height={14} /> <span className="hidden sm:inline">Selected</span></> : <><Plus className="w-3 h-3 md:w-4 md:h-4" /> Add</>}
-                        </button>
+                        <div className="flex items-center gap-1.5 mb-1.5">
+                          <Image src="/images/clock (20).png" alt="Time" width={14} height={14} />
+                          <span className="text-xs text-black">{service.duration}</span>
+                        </div>
+
+                        <div className="flex items-center justify-between mt-auto">
+                          <div className="flex items-center gap-1.5">
+                            <Image src="/images/rupee (2) 1.png" alt="Price" width={14} height={14} />
+                            <span className="text-xs sm:text-sm text-black">
+                              {service.discountedPrice && parseFloat(String(service.discountedPrice)) < parseFloat(String(service.price)) ? (
+                                <>
+                                  <span className="line-through text-black mr-1">{service.price}/-</span>
+                                  <span className="font-bold">{service.discountedPrice}/-</span>
+                                </>
+                              ) : (
+                                <span className="font-bold">{service.price}/-</span>
+                              )}
+                            </span>
+                          </div>
+
+                          <button
+                            onClick={(e) => { e.stopPropagation(); if (isApplicable) handleSelectService(service); }}
+                            disabled={!isApplicable}
+                            className={cn(
+                              'border h-7 md:h-8 px-2.5 md:px-4 text-[11px] md:text-sm font-medium flex justify-center items-center gap-1 transition-colors rounded-none rounded-tr-xl rounded-bl-xl whitespace-nowrap',
+                              isSelected ? 'bg-[#087326]/10 border-[#087326] text-[#087326]' : (isApplicable ? 'hover:bg-gray-50' : 'bg-gray-100 cursor-not-allowed text-gray-400')
+                            )}
+                            style={isSelected ? { color: '#087326', borderColor: '#087326', backgroundColor: 'rgba(8, 115, 38, 0.1)' } : (isApplicable ? { borderColor: '#422A3C', color: '#422A3C' } : { borderColor: '#9ca3af', color: '#9ca3af' })}
+                            title={!isApplicable ? "This offer is not applicable for this service." : ""}
+                          >
+                            {isSelected ? <><Image src="/images/check 1.png" alt="Selected" width={14} height={14} /> <span className="hidden sm:inline">Selected</span></> : <><Plus className="w-3 h-3 md:w-4 md:h-4" /> Add</>}
+                          </button>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                );
+                    );
               })}
-          </div>
+                  </div>
         </>
       )}
 
-      {/* Wedding Packages View */}
-      {viewMode === 'packages' && (displayWeddingPackages && displayWeddingPackages.length > 0) && (
-        <div className="pb-6">
-          {displayWeddingPackages && displayWeddingPackages.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4 md:gap-5">
-              {displayWeddingPackages.map((pkg, index) => {
-                const hasId = pkg && (pkg.id || pkg._id);
-                const hasName = pkg && pkg.name;
-                const isValidPackage = hasId && hasName;
+          {/* Wedding Packages View */}
+          {viewMode === 'packages' && (displayWeddingPackages && displayWeddingPackages.length > 0) && (
+            <div className="pb-6">
+              {displayWeddingPackages && displayWeddingPackages.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4 md:gap-5">
+                  {displayWeddingPackages.map((pkg, index) => {
+                    const hasId = pkg && (pkg.id || pkg._id);
+                    const hasName = pkg && pkg.name;
+                    const isValidPackage = hasId && hasName;
 
-                if (!isValidPackage) return null;
+                    if (!isValidPackage) return null;
 
-                const isSelected = !!selectedWeddingPackage &&
-                  (selectedWeddingPackage.id === (pkg.id || pkg._id) || selectedWeddingPackage._id === (pkg.id || pkg._id));
-                const isCustomized = isSelected && weddingPackageMode === 'customized' && selectedWeddingPackage;
+                    const isSelected = !!selectedWeddingPackage &&
+                      (selectedWeddingPackage.id === (pkg.id || pkg._id) || selectedWeddingPackage._id === (pkg.id || pkg._id));
+                    const isCustomized = isSelected && weddingPackageMode === 'customized' && selectedWeddingPackage;
 
-                const displayServicesCount = isCustomized ? (selectedWeddingPackage.services?.length || 0) : (pkg.services?.length || 0);
-                const displayDuration = isCustomized ? (selectedWeddingPackage.duration || 0) : (pkg.duration || 0);
-                const displayTotalPrice = isCustomized ? (selectedWeddingPackage.totalPrice || 0) : (pkg.totalPrice || 0);
-                const displayDiscountedPrice = isCustomized ? (selectedWeddingPackage.discountedPrice || null) : (pkg.discountedPrice || null);
+                    const displayServicesCount = isCustomized ? (selectedWeddingPackage.services?.length || 0) : (pkg.services?.length || 0);
+                    const displayDuration = isCustomized ? (selectedWeddingPackage.duration || 0) : (pkg.duration || 0);
+                    const displayTotalPrice = isCustomized ? (selectedWeddingPackage.totalPrice || 0) : (pkg.totalPrice || 0);
+                    const displayDiscountedPrice = isCustomized ? (selectedWeddingPackage.discountedPrice || null) : (pkg.discountedPrice || null);
 
-                const discount = displayDiscountedPrice && displayDiscountedPrice !== displayTotalPrice
-                  ? Math.round(((displayTotalPrice - displayDiscountedPrice) / displayTotalPrice) * 100)
-                  : 0;
+                    const discount = displayDiscountedPrice && displayDiscountedPrice !== displayTotalPrice
+                      ? Math.round(((displayTotalPrice - displayDiscountedPrice) / displayTotalPrice) * 100)
+                      : 0;
 
-                return (
-                  <Card
-                    key={pkg.id || pkg._id}
-                    className={cn(
-                      'overflow-hidden transition-all duration-300 hover:shadow-lg cursor-pointer group relative',
-                      'bg-card flex flex-col h-full rounded-tl-lg rounded-tr-[24px] rounded-bl-[24px] rounded-br-lg',
-                      isSelected
-                        ? 'ring-2 ring-primary shadow-lg'
-                        : 'shadow-sm hover:shadow-md border'
-                    )}
-                  >
-                    {/* Discount Badge */}
-                    {discount > 0 && (
-                      <div className="absolute top-0 left-0 z-10 bg-[#3a2b38] text-white px-3 py-2 rounded-br-2xl rounded-tl-lg text-xs font-bold shadow-sm flex flex-col items-center leading-tight">
-                        <span>{discount}%</span>
-                        <span>OFF</span>
-                      </div>
-                    )}
-
-                    {/* Selected Badge */}
-                    {isSelected && (
-                      <div className="absolute top-4 right-4 z-10 bg-primary text-primary-foreground rounded-full p-1.5 shadow-sm">
-                        <Check className="h-4 w-4" />
-                      </div>
-                    )}
-
-                    {/* Image Header */}
-                    <div className="relative w-full h-40 sm:h-44 overflow-hidden bg-muted">
-                      <Image
-                        src={pkg.image || '/images/wedding package placeholder.png'}
-                        alt={pkg.name}
-                        fill
-                        className="object-cover transition-all duration-700 group-hover:scale-110 group-hover:rotate-1"
-                        onError={(e) => {
-                          const target = e.target as HTMLImageElement;
-                          target.src = '/images/wedding package placeholder.png';
-                        }}
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-
-                      {/* Tags Overlay */}
-                      <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center px-2 py-1 rounded bg-white text-[11px] font-bold text-gray-900 shadow-sm">
-                          <img src="/images/menu (1) 1.png" alt="Services" className="h-3 w-3 mr-1" />
-                          {displayServicesCount} Services
-                        </span>
-                        <span className="inline-flex items-center px-2 py-1 rounded bg-white text-[11px] font-bold text-gray-900 shadow-sm">
-                          <img src="/images/clock (20).png" alt="Duration" className="h-3 w-3 mr-1" />
-                          {displayDuration >= 60
-                            ? `${Math.floor(displayDuration / 60)}hr ${displayDuration % 60 > 0 ? (displayDuration % 60) + 'min' : ''}`
-                            : `${displayDuration} min`}
-                        </span>
-                        {pkg.staffCount && (
-                          <span className="inline-flex items-center px-2 py-1 rounded bg-white text-[11px] font-bold text-gray-900 shadow-sm">
-                            <img src="/images/group (4) 1.png" alt="Staff" className="h-3 w-3 mr-1" />
-                            {pkg.staffCount} Staff
-                          </span>
+                    return (
+                      <Card
+                        key={pkg.id || pkg._id}
+                        className={cn(
+                          'overflow-hidden transition-all duration-300 hover:shadow-lg cursor-pointer group relative',
+                          'bg-card flex flex-col h-full rounded-tl-lg rounded-tr-[24px] rounded-bl-[24px] rounded-br-lg',
+                          isSelected
+                            ? 'ring-2 ring-primary shadow-lg'
+                            : 'shadow-sm hover:shadow-md border'
                         )}
-                      </div>
-                    </div>
-
-                    {/* Content Section */}
-                    <div className="p-3 flex-1 flex flex-col">
-                      {/* Title */}
-                      <h4 className="font-bold text-base text-foreground mb-1 line-clamp-1">
-                        {pkg.name}
-                      </h4>
-
-                      {/* Pricing */}
-                      <div className="flex items-baseline gap-2 mb-2">
-                        {displayDiscountedPrice && displayDiscountedPrice !== displayTotalPrice ? (
-                          <>
-                            <span className="font-bold text-lg" style={{ color: "#422A3C" }}>
-                              ₹ {displayDiscountedPrice?.toLocaleString('en-IN')}/-
-                            </span>
-                            <span className="text-muted-foreground line-through text-sm">
-                              ₹ {displayTotalPrice?.toLocaleString('en-IN')}/-
-                            </span>
-                          </>
-                        ) : (
-                          <span className="font-bold text-lg" style={{ color: "#422A3C" }}>
-                            ₹ {displayTotalPrice?.toLocaleString('en-IN')}/-
-                          </span>
+                      >
+                        {/* Discount Badge */}
+                        {discount > 0 && (
+                          <div className="absolute top-0 left-0 z-10 bg-[#3a2b38] text-white px-3 py-2 rounded-br-2xl rounded-tl-lg text-xs font-bold shadow-sm flex flex-col items-center leading-tight">
+                            <span>{discount}%</span>
+                            <span>OFF</span>
+                          </div>
                         )}
-                      </div>
 
-                      {/* Services Preview */}
-                      {(isCustomized ? selectedWeddingPackage.services : pkg.services) && (isCustomized ? selectedWeddingPackage.services : pkg.services).length > 0 && (
-                        <div className="mb-2">
-                          <p className="text-sm font-bold text-foreground mb-1">What's Included</p>
-                          <p className="text-sm text-foreground/80 truncate">
-                            • {(isCustomized ? selectedWeddingPackage.services : pkg.services).map((s: any) => s.serviceName || s.name).join(', ')}
-                          </p>
+                        {/* Selected Badge */}
+                        {isSelected && (
+                          <div className="absolute top-4 right-4 z-10 bg-primary text-primary-foreground rounded-full p-1.5 shadow-sm">
+                            <Check className="h-4 w-4" />
+                          </div>
+                        )}
+
+                        {/* Image Header */}
+                        <div className="relative w-full h-40 sm:h-44 overflow-hidden bg-muted">
+                          <Image
+                            src={pkg.image || '/images/wedding package placeholder.png'}
+                            alt={pkg.name}
+                            fill
+                            className="object-cover transition-all duration-700 group-hover:scale-110 group-hover:rotate-1"
+                            onError={(e) => {
+                              const target = e.target as HTMLImageElement;
+                              target.src = '/images/wedding package placeholder.png';
+                            }}
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+
+                          {/* Tags Overlay */}
+                          <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center gap-2">
+                            <span className="inline-flex items-center px-2 py-1 rounded bg-white text-[11px] font-bold text-gray-900 shadow-sm">
+                              <img src="/images/menu (1) 1.png" alt="Services" className="h-3 w-3 mr-1" />
+                              {displayServicesCount} Services
+                            </span>
+                            <span className="inline-flex items-center px-2 py-1 rounded bg-white text-[11px] font-bold text-gray-900 shadow-sm">
+                              <img src="/images/clock (20).png" alt="Duration" className="h-3 w-3 mr-1" />
+                              {displayDuration >= 60
+                                ? `${Math.floor(displayDuration / 60)}hr ${displayDuration % 60 > 0 ? (displayDuration % 60) + 'min' : ''}`
+                                : `${displayDuration} min`}
+                            </span>
+                            {pkg.staffCount && (
+                              <span className="inline-flex items-center px-2 py-1 rounded bg-white text-[11px] font-bold text-gray-900 shadow-sm">
+                                <img src="/images/group (4) 1.png" alt="Staff" className="h-3 w-3 mr-1" />
+                                {pkg.staffCount} Staff
+                              </span>
+                            )}
+                          </div>
                         </div>
-                      )}
 
-                      {/* Staff Preview */}
-                      {pkg.assignedStaff && pkg.assignedStaff.length > 0 && (
-                        <div className="mb-2">
-                          <p className="text-sm font-bold text-foreground mb-1">Expert Staff</p>
-                          <p className="text-sm text-foreground/80 truncate">
-                            {pkg.assignedStaff.map((staff: any) => `• ${getStaffName(staff)}`).join('   ')}
-                          </p>
+                        {/* Content Section */}
+                        <div className="p-3 flex-1 flex flex-col">
+                          {/* Title */}
+                          <h4 className="font-bold text-base text-foreground mb-1 line-clamp-1">
+                            {pkg.name}
+                          </h4>
+
+                          {/* Pricing */}
+                          <div className="flex items-baseline gap-2 mb-2">
+                            {displayDiscountedPrice && displayDiscountedPrice !== displayTotalPrice ? (
+                              <>
+                                <span className="font-bold text-lg" style={{ color: "#422A3C" }}>
+                                  ₹ {displayDiscountedPrice?.toLocaleString('en-IN')}/-
+                                </span>
+                                <span className="text-muted-foreground line-through text-sm">
+                                  ₹ {displayTotalPrice?.toLocaleString('en-IN')}/-
+                                </span>
+                              </>
+                            ) : (
+                              <span className="font-bold text-lg" style={{ color: "#422A3C" }}>
+                                ₹ {displayTotalPrice?.toLocaleString('en-IN')}/-
+                              </span>
+                            )}
+                          </div>
+
+                          {/* Services Preview */}
+                          {(isCustomized ? selectedWeddingPackage.services : pkg.services) && (isCustomized ? selectedWeddingPackage.services : pkg.services).length > 0 && (
+                            <div className="mb-2">
+                              <p className="text-sm font-bold text-foreground mb-1">What's Included</p>
+                              <p className="text-sm text-foreground/80 truncate">
+                                • {(isCustomized ? selectedWeddingPackage.services : pkg.services).map((s: any) => s.serviceName || s.name).join(', ')}
+                              </p>
+                            </div>
+                          )}
+
+                          {/* Staff Preview */}
+                          {pkg.assignedStaff && pkg.assignedStaff.length > 0 && (
+                            <div className="mb-2">
+                              <p className="text-sm font-bold text-foreground mb-1">Expert Staff</p>
+                              <p className="text-sm text-foreground/80 truncate">
+                                {pkg.assignedStaff.map((staff: any) => `• ${getStaffName(staff)}`).join('   ')}
+                              </p>
+                            </div>
+                          )}
+
+                          {/* Action Buttons */}
+                          <div className="flex gap-2 mt-auto pt-1">
+                            <Button
+                              variant="outline"
+                              className="flex-[1] min-w-0 rounded-md border-gray-300 font-bold hover:bg-gray-50 text-xs py-1.5 whitespace-nowrap"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedPackageForDetails(pkg);
+                              }}
+                            >
+                              Details
+                            </Button>
+                            <button
+                              className={`flex-[2] min-w-0 rounded-tl-md rounded-tr-[14px] rounded-bl-[14px] rounded-br-md text-xs font-bold px-3 py-1.5 transition-colors border whitespace-nowrap ${isSelected
+                                ? 'bg-[#422A3C] text-white border-[#422A3C]'
+                                : 'bg-transparent text-[#422A3C] border-[#422A3C] hover:bg-[#422A3C]/5'
+                                }`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (isSelected) handleSelectWeddingPackage(null);
+                                else handleSelectWeddingPackage(pkg);
+                              }}
+                            >
+                              {isSelected ? 'Remove' : 'Select Package'}
+                            </button>
+                          </div>
                         </div>
-                      )}
-
-                      {/* Action Buttons */}
-                      <div className="flex gap-2 mt-auto pt-1">
-                        <Button
-                          variant="outline"
-                          className="flex-[1] min-w-0 rounded-md border-gray-300 font-bold hover:bg-gray-50 text-xs py-1.5 whitespace-nowrap"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedPackageForDetails(pkg);
-                          }}
-                        >
-                          Details
-                        </Button>
-                        <button
-                          className={`flex-[2] min-w-0 rounded-tl-md rounded-tr-[14px] rounded-bl-[14px] rounded-br-md text-xs font-bold px-3 py-1.5 transition-colors border whitespace-nowrap ${isSelected
-                            ? 'bg-[#422A3C] text-white border-[#422A3C]'
-                            : 'bg-transparent text-[#422A3C] border-[#422A3C] hover:bg-[#422A3C]/5'
-                            }`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (isSelected) handleSelectWeddingPackage(null);
-                            else handleSelectWeddingPackage(pkg);
-                          }}
-                        >
-                          {isSelected ? 'Remove' : 'Select Package'}
-                        </button>
-                      </div>
-                    </div>
-                  </Card>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="text-center py-16">
-              <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-muted mb-6">
-                <Heart className="h-10 w-10 text-muted-foreground" />
-              </div>
-              <h3 className="text-xl font-semibold mb-2">No Wedding Packages Available</h3>
-              <p className="text-muted-foreground">
-                Check back later for our exclusive wedding packages
-              </p>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Continue Button - Removed as per user request */}
-
-      {/* Confirmation Dialog */}
-      <Dialog open={packageToConfirm !== null} onOpenChange={(open) => !open && setPackageToConfirm(null)}>
-        <DialogContent className="max-w-[420px] rounded-2xl p-6 border border-gray-200 shadow-2xl bg-white overflow-hidden">
-          {packageToConfirm && (
-            <div className="relative">
-              <div className="flex items-start gap-3 mt-1 pr-6">
-                {/* Check Icon Image */}
-                <div className="flex-shrink-0 w-8 h-8 flex items-center justify-center">
-                  <img
-                    src="/images/check (23) 1.png"
-                    alt="Confirm"
-                    className="w-8 h-8 object-contain"
-                  />
+                      </Card>
+                    );
+                  })}
                 </div>
-                <div>
-                  <h3 className="text-lg font-bold text-gray-900 leading-tight">Confirm Package Selection</h3>
-                  <p className="text-sm text-black mt-0.5 leading-normal">
-                    <span className="font-normal">Are you sure you want to select</span>{' '}
-                    <span className="font-bold">{packageToConfirm.name}</span>
-                    <span className="font-bold">?</span>
+              ) : (
+                <div className="text-center py-16">
+                  <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-muted mb-6">
+                    <Heart className="h-10 w-10 text-muted-foreground" />
+                  </div>
+                  <h3 className="text-xl font-semibold mb-2">No Wedding Packages Available</h3>
+                  <p className="text-muted-foreground">
+                    Check back later for our exclusive wedding packages
                   </p>
                 </div>
-              </div>
+              )}
+            </div>
+          )}
 
-              {/* Blue Invoice Breakdown Box */}
-              {(() => {
-                const pkgPrice = packageToConfirm.discountedPrice || packageToConfirm.totalPrice || 0;
+          {/* Continue Button - Removed as per user request */}
 
-                // Read rates dynamically from taxFeeSettings (or default to 15% and 18%)
-                const platformFeeRate = taxFeeSettings?.platformFee != null ? parseFloat(taxFeeSettings.platformFee) : 15;
-                const serviceTaxRate = taxFeeSettings?.serviceTax != null ? parseFloat(taxFeeSettings.serviceTax) : 18;
-
-                const platformFee = pkgPrice * (platformFeeRate / 100);
-                const gst = pkgPrice * (serviceTaxRate / 100);
-                const finalTotal = pkgPrice + platformFee + gst;
-
-                return (
-                  <div className="mt-5 bg-[#EBF4FE] border border-[#D5E6FC] rounded-2xl p-5 space-y-3.5">
-                    <div className="flex justify-between items-center text-sm font-semibold text-[#1F2937]">
-                      <span>Platform Fee ({platformFeeRate}%) :</span>
-                      <span>₹ {platformFee.toFixed(2)}/-</span>
+          {/* Confirmation Dialog */}
+          <Dialog open={packageToConfirm !== null} onOpenChange={(open) => !open && setPackageToConfirm(null)}>
+            <DialogContent className="max-w-[420px] rounded-2xl p-6 border border-gray-200 shadow-2xl bg-white overflow-hidden">
+              {packageToConfirm && (
+                <div className="relative">
+                  <div className="flex items-start gap-3 mt-1 pr-6">
+                    {/* Check Icon Image */}
+                    <div className="flex-shrink-0 w-8 h-8 flex items-center justify-center">
+                      <img
+                        src="/images/check (23) 1.png"
+                        alt="Confirm"
+                        className="w-8 h-8 object-contain"
+                      />
                     </div>
-                    <div className="flex justify-between items-center text-sm font-semibold text-[#1F2937]">
-                      <span>GST ({serviceTaxRate}%) :</span>
-                      <span>₹ {gst.toFixed(2)}/-</span>
-                    </div>
-                    <div className="border-t border-[#00000020] my-2"></div>
-                    <div className="flex justify-between items-center text-sm font-bold text-black">
-                      <span>Total Amount :</span>
-                      <span>₹ {finalTotal.toLocaleString('en-IN')}/-</span>
+                    <div>
+                      <h3 className="text-lg font-bold text-gray-900 leading-tight">Confirm Package Selection</h3>
+                      <p className="text-sm text-black mt-0.5 leading-normal">
+                        <span className="font-normal">Are you sure you want to select</span>{' '}
+                        <span className="font-bold">{packageToConfirm.name}</span>
+                        <span className="font-bold">?</span>
+                      </p>
                     </div>
                   </div>
-                );
-              })()}
 
-              <p className="text-xs text-gray-500 text-left mt-4 whitespace-nowrap">
-                You can change your selection anytime before confirming the booking
-              </p>
+                  {/* Blue Invoice Breakdown Box */}
+                  {(() => {
+                    const pkgPrice = packageToConfirm.discountedPrice || packageToConfirm.totalPrice || 0;
 
-              {/* Buttons */}
-              <div className="flex gap-4 mt-6">
-                <button
-                  onClick={() => setPackageToConfirm(null)}
-                  className="flex-1 py-3 px-5 border border-[#422A3C] text-[#422A3C] hover:bg-[#422A3C]/5 font-semibold rounded-2xl text-base transition-colors text-center"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={confirmPackageSelection}
-                  className="flex-1 py-3 px-5 bg-[#422A3C] hover:bg-[#422A3C]/95 text-white font-semibold rounded-2xl text-base transition-colors text-center shadow-md"
-                >
-                  Confirm
-                </button>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+                    // Read rates dynamically from taxFeeSettings (or default to 15% and 18%)
+                    const platformFeeRate = taxFeeSettings?.platformFee != null ? parseFloat(taxFeeSettings.platformFee) : 15;
+                    const serviceTaxRate = taxFeeSettings?.serviceTax != null ? parseFloat(taxFeeSettings.serviceTax) : 18;
 
-      {/* Package Details Modal - Updated UI */}
-      <Dialog open={selectedPackageForDetails !== null} onOpenChange={(open) => !open && setSelectedPackageForDetails(null)}>
-        <DialogContent className="max-w-[95vw] sm:max-w-[580px] h-[90vh] sm:h-[530px] overflow-hidden p-0 gap-0 [&>button]:hidden">
-          {selectedPackageForDetails && (
-            <div className="flex flex-col h-full max-h-[90vh] sm:max-h-[530px]">
-              {/* Header with Image + badges on image + small X close button */}
-              <div className="relative w-full h-40 sm:h-48 flex-shrink-0 overflow-hidden bg-muted">
-                <Image
-                  src={selectedPackageForDetails.image || '/images/wedding package placeholder.png'}
-                  alt={selectedPackageForDetails.name}
-                  fill
-                  className="object-cover"
-                  onError={(e) => {
-                    const target = e.target as HTMLImageElement;
-                    target.src = '/images/wedding package placeholder.png';
-                  }}
-                />
-                {/* Hidden title for accessibility (kept for a11y, visible name now below image) */}
-                <DialogTitle className="sr-only">{selectedPackageForDetails.name}</DialogTitle>
-                {/* Small X Close Button top-right */}
-                <button
-                  onClick={() => setSelectedPackageForDetails(null)}
-                  className="absolute top-2 right-2 z-20 w-6 h-6 flex items-center justify-center"
-                  aria-label="Close"
-                >
-                  <img src="/images/x-button (3) 1.png" alt="Close" className="w-6 h-6 object-contain" />
-                </button>
+                    const platformFee = pkgPrice * (platformFeeRate / 100);
+                    const gst = pkgPrice * (serviceTaxRate / 100);
+                    const finalTotal = pkgPrice + platformFee + gst;
 
-                {/* Info Badges on image bottom */}
-                <div className="absolute bottom-2 left-3 flex flex-wrap items-center gap-1.5">
-                  <span className="inline-flex items-center px-2 py-1 rounded bg-white text-[11px] font-bold text-gray-900 shadow-sm">
-                    <img src="/images/menu (1) 1.png" alt="Services" className="h-3 w-3 mr-1" />
-                    {selectedPackageForDetails.services?.length || 0} Services
-                  </span>
-                  <span className="inline-flex items-center px-2 py-1 rounded bg-white text-[11px] font-bold text-gray-900 shadow-sm">
-                    <img src="/images/clock (20).png" alt="Duration" className="h-3 w-3 mr-1" />
-                    {(() => {
-                      const dur = selectedPackageForDetails.duration || 0;
-                      return dur >= 60
-                        ? `${Math.floor(dur / 60)}hr ${dur % 60 > 0 ? (dur % 60) + 'min' : ''}`
-                        : `${dur} min`;
-                    })()}
-                  </span>
-                  {selectedPackageForDetails.staffCount && (
-                    <span className="inline-flex items-center px-2 py-1 rounded bg-white text-[11px] font-bold text-gray-900 shadow-sm">
-                      <img src="/images/group (4) 1.png" alt="Staff" className="h-3 w-3 mr-1" />
-                      {selectedPackageForDetails.staffCount} Staff
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {/* Scrollable Content */}
-              <div className="flex-1 overflow-y-auto px-4 pt-3 pb-2" style={{ backgroundColor: '#ffffff' }}>
-                {/* Package Name - bold, below image */}
-                <h3 className="font-bold text-base sm:text-lg text-black mb-3">
-                  {selectedPackageForDetails.name}
-                </h3>
-
-
-                {/* Two Column Layout: Services | Staff */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3">
-                  {/* Left Column: Included Services */}
-                  {selectedPackageForDetails.services && selectedPackageForDetails.services.length > 0 && (
-                    <div>
-                      <div className="flex items-center gap-1.5 mb-2">
-                        <img src="/images/customer-review 1.png" alt="Services" className="h-6 w-6 object-contain" />
-                        <h4 className="font-bold text-sm text-black">Included Services ({selectedPackageForDetails.services.length})</h4>
+                    return (
+                      <div className="mt-5 bg-[#EBF4FE] border border-[#D5E6FC] rounded-2xl p-5 space-y-3.5">
+                        <div className="flex justify-between items-center text-sm font-semibold text-[#1F2937]">
+                          <span>Platform Fee ({platformFeeRate}%) :</span>
+                          <span>₹ {platformFee.toFixed(2)}/-</span>
+                        </div>
+                        <div className="flex justify-between items-center text-sm font-semibold text-[#1F2937]">
+                          <span>GST ({serviceTaxRate}%) :</span>
+                          <span>₹ {gst.toFixed(2)}/-</span>
+                        </div>
+                        <div className="border-t border-[#00000020] my-2"></div>
+                        <div className="flex justify-between items-center text-sm font-bold text-black">
+                          <span>Total Amount :</span>
+                          <span>₹ {finalTotal.toLocaleString('en-IN')}/-</span>
+                        </div>
                       </div>
-                      <div className="space-y-1.5">
-                        {selectedPackageForDetails.services.map((service, idx) => (
-                          <div key={idx} className="flex items-start gap-1.5 text-sm text-black">
-                            <img src="/images/checkmark (3) 1 (1).png" alt="check" className="h-3.5 w-3.5 mt-0.5 flex-shrink-0 object-contain" />
-                            <span className="leading-relaxed font-normal text-[13px]">{service.serviceName || (service as any).name}</span>
+                    );
+                  })()}
+
+                  <p className="text-xs text-gray-500 text-left mt-4 whitespace-nowrap">
+                    You can change your selection anytime before confirming the booking
+                  </p>
+
+                  {/* Buttons */}
+                  <div className="flex gap-4 mt-6">
+                    <button
+                      onClick={() => setPackageToConfirm(null)}
+                      className="flex-1 py-3 px-5 border border-[#422A3C] text-[#422A3C] hover:bg-[#422A3C]/5 font-semibold rounded-2xl text-base transition-colors text-center"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={confirmPackageSelection}
+                      className="flex-1 py-3 px-5 bg-[#422A3C] hover:bg-[#422A3C]/95 text-white font-semibold rounded-2xl text-base transition-colors text-center shadow-md"
+                    >
+                      Confirm
+                    </button>
+                  </div>
+                </div>
+              )}
+            </DialogContent>
+          </Dialog>
+
+          {/* Package Details Modal - Updated UI */}
+          <Dialog open={selectedPackageForDetails !== null} onOpenChange={(open) => !open && setSelectedPackageForDetails(null)}>
+            <DialogContent className="max-w-[95vw] sm:max-w-[580px] h-[90vh] sm:h-[530px] overflow-hidden p-0 gap-0 [&>button]:hidden">
+              {selectedPackageForDetails && (
+                <div className="flex flex-col h-full max-h-[90vh] sm:max-h-[530px]">
+                  {/* Header with Image + badges on image + small X close button */}
+                  <div className="relative w-full h-40 sm:h-48 flex-shrink-0 overflow-hidden bg-muted">
+                    <Image
+                      src={selectedPackageForDetails.image || '/images/wedding package placeholder.png'}
+                      alt={selectedPackageForDetails.name}
+                      fill
+                      className="object-cover"
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        target.src = '/images/wedding package placeholder.png';
+                      }}
+                    />
+                    {/* Hidden title for accessibility (kept for a11y, visible name now below image) */}
+                    <DialogTitle className="sr-only">{selectedPackageForDetails.name}</DialogTitle>
+                    {/* Small X Close Button top-right */}
+                    <button
+                      onClick={() => setSelectedPackageForDetails(null)}
+                      className="absolute top-2 right-2 z-20 w-6 h-6 flex items-center justify-center"
+                      aria-label="Close"
+                    >
+                      <img src="/images/x-button (3) 1.png" alt="Close" className="w-6 h-6 object-contain" />
+                    </button>
+
+                    {/* Info Badges on image bottom */}
+                    <div className="absolute bottom-2 left-3 flex flex-wrap items-center gap-1.5">
+                      <span className="inline-flex items-center px-2 py-1 rounded bg-white text-[11px] font-bold text-gray-900 shadow-sm">
+                        <img src="/images/menu (1) 1.png" alt="Services" className="h-3 w-3 mr-1" />
+                        {selectedPackageForDetails.services?.length || 0} Services
+                      </span>
+                      <span className="inline-flex items-center px-2 py-1 rounded bg-white text-[11px] font-bold text-gray-900 shadow-sm">
+                        <img src="/images/clock (20).png" alt="Duration" className="h-3 w-3 mr-1" />
+                        {(() => {
+                          const dur = selectedPackageForDetails.duration || 0;
+                          return dur >= 60
+                            ? `${Math.floor(dur / 60)}hr ${dur % 60 > 0 ? (dur % 60) + 'min' : ''}`
+                            : `${dur} min`;
+                        })()}
+                      </span>
+                      {selectedPackageForDetails.staffCount && (
+                        <span className="inline-flex items-center px-2 py-1 rounded bg-white text-[11px] font-bold text-gray-900 shadow-sm">
+                          <img src="/images/group (4) 1.png" alt="Staff" className="h-3 w-3 mr-1" />
+                          {selectedPackageForDetails.staffCount} Staff
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Scrollable Content */}
+                  <div className="flex-1 overflow-y-auto px-4 pt-3 pb-2" style={{ backgroundColor: '#ffffff' }}>
+                    {/* Package Name - bold, below image */}
+                    <h3 className="font-bold text-base sm:text-lg text-black mb-3">
+                      {selectedPackageForDetails.name}
+                    </h3>
+
+
+                    {/* Two Column Layout: Services | Staff */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3">
+                      {/* Left Column: Included Services */}
+                      {selectedPackageForDetails.services && selectedPackageForDetails.services.length > 0 && (
+                        <div>
+                          <div className="flex items-center gap-1.5 mb-2">
+                            <img src="/images/customer-review 1.png" alt="Services" className="h-6 w-6 object-contain" />
+                            <h4 className="font-bold text-sm text-black">Included Services ({selectedPackageForDetails.services.length})</h4>
                           </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                          <div className="space-y-1.5">
+                            {selectedPackageForDetails.services.map((service, idx) => (
+                              <div key={idx} className="flex items-start gap-1.5 text-sm text-black">
+                                <img src="/images/checkmark (3) 1 (1).png" alt="check" className="h-3.5 w-3.5 mt-0.5 flex-shrink-0 object-contain" />
+                                <span className="leading-relaxed font-normal text-[13px]">{service.serviceName || (service as any).name}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
 
-                  {/* Right Column: Expert Staff */}
-                  {selectedPackageForDetails.assignedStaff && selectedPackageForDetails.assignedStaff.length > 0 && (
-                    <div>
-                      <div className="flex items-center gap-1.5 mb-2">
-                        <img src="/images/group (4) 1.png" alt="Staff" className="h-6 w-6 object-contain" />
-                        <h4 className="font-bold text-sm text-black">Expert Staff ({selectedPackageForDetails.assignedStaff.length})</h4>
-                      </div>
-                      <div className="space-y-2">
-                        {selectedPackageForDetails.assignedStaff.map((staff, idx) => {
-                          const staffName = getStaffName(staff);
-                          const staffPosition = getStaffPosition(staff);
-                          const staffArr: any[] = Array.isArray(staffData)
-                            ? staffData
-                            : ((staffData as any)?.data || []);
-                          const staffObj = staffArr.find((s: any) =>
-                            s._id === staff || s.id === staff ||
-                            s._id === (staff as any)?._id || s.id === (staff as any)?._id
-                          );
-                          const staffPhoto = staffObj?.profileImage || staffObj?.photo || staffObj?.image || (staff as any)?.photo || (staff as any)?.image;
-                          // Merge position from lookup + direct object fields for maximum coverage
-                          const resolvedPosition =
-                            staffPosition ||
-                            staffObj?.position ||
-                            staffObj?.role ||
-                            staffObj?.designation ||
-                            staffObj?.specialization ||
-                            staffObj?.jobTitle ||
-                            staffObj?.title ||
-                            (staff as any)?.position ||
-                            (staff as any)?.role ||
-                            (staff as any)?.designation ||
-                            '';
-                          return (
-                            <div key={idx} className="flex items-center gap-2 text-black">
-                              <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0 bg-gray-200 border border-gray-200">
-                                {staffPhoto ? (
-                                  <img src={staffPhoto} alt={staffName} className="w-full h-full object-cover" />
-                                ) : (
-                                  <div className="w-full h-full flex items-center justify-center bg-primary/10">
-                                    <User className="h-4 w-4 text-primary" />
+                      {/* Right Column: Expert Staff */}
+                      {selectedPackageForDetails.assignedStaff && selectedPackageForDetails.assignedStaff.length > 0 && (
+                        <div>
+                          <div className="flex items-center gap-1.5 mb-2">
+                            <img src="/images/group (4) 1.png" alt="Staff" className="h-6 w-6 object-contain" />
+                            <h4 className="font-bold text-sm text-black">Expert Staff ({selectedPackageForDetails.assignedStaff.length})</h4>
+                          </div>
+                          <div className="space-y-2">
+                            {selectedPackageForDetails.assignedStaff.map((staff, idx) => {
+                              const staffName = getStaffName(staff);
+                              const staffPosition = getStaffPosition(staff);
+                              const staffArr: any[] = Array.isArray(staffData)
+                                ? staffData
+                                : ((staffData as any)?.data || []);
+                              const staffObj = staffArr.find((s: any) =>
+                                s._id === staff || s.id === staff ||
+                                s._id === (staff as any)?._id || s.id === (staff as any)?._id
+                              );
+                              const staffPhoto = staffObj?.profileImage || staffObj?.photo || staffObj?.image || (staff as any)?.photo || (staff as any)?.image;
+                              // Merge position from lookup + direct object fields for maximum coverage
+                              const resolvedPosition =
+                                staffPosition ||
+                                staffObj?.position ||
+                                staffObj?.role ||
+                                staffObj?.designation ||
+                                staffObj?.specialization ||
+                                staffObj?.jobTitle ||
+                                staffObj?.title ||
+                                (staff as any)?.position ||
+                                (staff as any)?.role ||
+                                (staff as any)?.designation ||
+                                '';
+                              return (
+                                <div key={idx} className="flex items-center gap-2 text-black">
+                                  <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0 bg-gray-200 border border-gray-200">
+                                    {staffPhoto ? (
+                                      <img src={staffPhoto} alt={staffName} className="w-full h-full object-cover" />
+                                    ) : (
+                                      <div className="w-full h-full flex items-center justify-center bg-primary/10">
+                                        <User className="h-4 w-4 text-primary" />
+                                      </div>
+                                    )}
                                   </div>
-                                )}
-                              </div>
-                              <div>
-                                <p className="font-semibold text-sm leading-tight text-black">{staffName}</p>
-                                {resolvedPosition && (
-                                  <p className="text-xs text-gray-500 leading-tight mt-0.5">{resolvedPosition}</p>
-                                )}
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
+                                  <div>
+                                    <p className="font-semibold text-sm leading-tight text-black">{staffName}</p>
+                                    {resolvedPosition && (
+                                      <p className="text-xs text-gray-500 leading-tight mt-0.5">{resolvedPosition}</p>
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
                     </div>
-                  )}
+                  </div>
+
+                  {/* Package Pricing Bar */}
+                  <div className="flex-shrink-0 mx-4 mb-4 mt-2 rounded-lg border overflow-hidden flex items-center justify-between" style={{ backgroundColor: '#EBF3FD', borderColor: '#00000082' }}>
+                    {/* Left vertical accent */}
+                    <div className="w-[5px] self-stretch flex-shrink-0" style={{ backgroundColor: '#422A3C' }} />
+                    <span className="font-semibold text-sm text-black flex-1 px-3 py-2.5">Package Pricing</span>
+                    <span className="font-bold text-sm text-black px-4 py-2.5">
+                      {selectedPackageForDetails.discountedPrice && selectedPackageForDetails.discountedPrice !== selectedPackageForDetails.totalPrice
+                        ? `₹ ${selectedPackageForDetails.discountedPrice?.toLocaleString('en-IN')}/-`
+                        : `₹ ${selectedPackageForDetails.totalPrice?.toLocaleString('en-IN')}/-`}
+                    </span>
+                  </div>
+
+                  {/* Footer Actions: Cancel + Confirm/Deselect (small width on the right) */}
+                  <div className="flex-shrink-0 px-4 pt-4 pb-4 flex justify-end gap-3" style={{ backgroundColor: '#EBF3FD' }}>
+                    <button
+                      onClick={() => setSelectedPackageForDetails(null)}
+                      className="w-24 py-1.5 font-bold rounded-xl text-xs transition-colors text-center border"
+                      style={{ backgroundColor: '#EBF3FD', borderColor: '#000000', color: '#000000' }}
+                    >
+                      Cancel
+                    </button>
+                    {selectedWeddingPackage?.id === (selectedPackageForDetails.id || selectedPackageForDetails._id) ? (
+                      <button
+                        onClick={() => {
+                          handleSelectWeddingPackage(null);
+                          setSelectedPackageForDetails(null);
+                        }}
+                        className="w-32 py-1.5 font-bold rounded-xl text-xs transition-colors text-center border text-white"
+                        style={{ backgroundColor: '#422A3C', borderColor: '#000000' }}
+                      >
+                        Deselect Package
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => {
+                          handleSelectWeddingPackage(selectedPackageForDetails);
+                          setSelectedPackageForDetails(null);
+                        }}
+                        className="w-24 py-1.5 font-bold rounded-xl text-xs transition-colors text-center border text-white"
+                        style={{ backgroundColor: '#422A3C', borderColor: '#000000' }}
+                      >
+                        Confirm
+                      </button>
+                    )}
+                  </div>
                 </div>
+              )}
+            </DialogContent>
+          </Dialog>
+          {/* Add-ons Selection Modal */}
+          <Dialog open={isAddonModalOpen} onOpenChange={(open) => {
+            if (!open) {
+              setIsAddonModalOpen(false);
+              setCurrentServiceForAddons(null);
+            }
+          }}>
+            <DialogContent className="sm:max-w-md">
+              <DialogHeader>
+                <DialogTitle>Customize your service</DialogTitle>
+                <DialogDescription>
+                  Would you like to add any extras to <strong>{currentServiceForAddons?.name}</strong>?
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="py-4 max-h-[60vh] overflow-y-auto space-y-3">
+                {currentServiceForAddons?.addOns?.map((addon) => (
+                  <div
+                    key={addon._id}
+                    className="flex items-start space-x-3 p-3 border rounded-lg hover:bg-muted/50 transition-colors cursor-pointer"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      toggleAddon(addon._id);
+                    }}
+                  >
+                    <Checkbox
+                      checked={selectedAddonIds.includes(addon._id)}
+                      className="mt-1 pointer-events-none"
+                    />
+                    <div className="flex-1 grid gap-1 pointer-events-none">
+                      <span className="font-medium">
+                        {addon.name}
+                      </span>
+                      {addon.description && (
+                        <p className="text-sm text-muted-foreground">
+                          {addon.description}
+                        </p>
+                      )}
+                    </div>
+                    <div className="font-semibold text-primary pointer-events-none">
+                      +₹{addon.price}
+                    </div>
+                  </div>
+                ))}
               </div>
 
-              {/* Package Pricing Bar */}
-              <div className="flex-shrink-0 mx-4 mb-4 mt-2 rounded-lg border overflow-hidden flex items-center justify-between" style={{ backgroundColor: '#EBF3FD', borderColor: '#00000082' }}>
-                {/* Left vertical accent */}
-                <div className="w-[5px] self-stretch flex-shrink-0" style={{ backgroundColor: '#422A3C' }} />
-                <span className="font-semibold text-sm text-black flex-1 px-3 py-2.5">Package Pricing</span>
-                <span className="font-bold text-sm text-black px-4 py-2.5">
-                  {selectedPackageForDetails.discountedPrice && selectedPackageForDetails.discountedPrice !== selectedPackageForDetails.totalPrice
-                    ? `₹ ${selectedPackageForDetails.discountedPrice?.toLocaleString('en-IN')}/-`
-                    : `₹ ${selectedPackageForDetails.totalPrice?.toLocaleString('en-IN')}/-`}
-                </span>
-              </div>
-
-              {/* Footer Actions: Cancel + Confirm/Deselect (small width on the right) */}
-              <div className="flex-shrink-0 px-4 pt-4 pb-4 flex justify-end gap-3" style={{ backgroundColor: '#EBF3FD' }}>
-                <button
-                  onClick={() => setSelectedPackageForDetails(null)}
-                  className="w-24 py-1.5 font-bold rounded-xl text-xs transition-colors text-center border"
-                  style={{ backgroundColor: '#EBF3FD', borderColor: '#000000', color: '#000000' }}
+              <DialogFooter className="flex-col sm:flex-row gap-2">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setIsAddonModalOpen(false);
+                    setCurrentServiceForAddons(null);
+                    setSelectedAddonIds([]);
+                  }}
+                  className="sm:order-1 border-destructive text-destructive hover:bg-destructive/10"
                 >
                   Cancel
-                </button>
-                {selectedWeddingPackage?.id === (selectedPackageForDetails.id || selectedPackageForDetails._id) ? (
-                  <button
-                    onClick={() => {
-                      handleSelectWeddingPackage(null);
-                      setSelectedPackageForDetails(null);
-                    }}
-                    className="w-32 py-1.5 font-bold rounded-xl text-xs transition-colors text-center border text-white"
-                    style={{ backgroundColor: '#422A3C', borderColor: '#000000' }}
-                  >
-                    Deselect Package
-                  </button>
-                ) : (
-                  <button
-                    onClick={() => {
-                      handleSelectWeddingPackage(selectedPackageForDetails);
-                      setSelectedPackageForDetails(null);
-                    }}
-                    className="w-24 py-1.5 font-bold rounded-xl text-xs transition-colors text-center border text-white"
-                    style={{ backgroundColor: '#422A3C', borderColor: '#000000' }}
-                  >
-                    Confirm
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
-      {/* Add-ons Selection Modal */}
-      <Dialog open={isAddonModalOpen} onOpenChange={(open) => {
-        if (!open) {
-          setIsAddonModalOpen(false);
-          setCurrentServiceForAddons(null);
-        }
-      }}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Customize your service</DialogTitle>
-            <DialogDescription>
-              Would you like to add any extras to <strong>{currentServiceForAddons?.name}</strong>?
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="py-4 max-h-[60vh] overflow-y-auto space-y-3">
-            {currentServiceForAddons?.addOns?.map((addon) => (
-              <div
-                key={addon._id}
-                className="flex items-start space-x-3 p-3 border rounded-lg hover:bg-muted/50 transition-colors cursor-pointer"
-                onClick={(e) => {
-                  e.preventDefault();
-                  toggleAddon(addon._id);
-                }}
-              >
-                <Checkbox
-                  checked={selectedAddonIds.includes(addon._id)}
-                  className="mt-1 pointer-events-none"
-                />
-                <div className="flex-1 grid gap-1 pointer-events-none">
-                  <span className="font-medium">
-                    {addon.name}
-                  </span>
-                  {addon.description && (
-                    <p className="text-sm text-muted-foreground">
-                      {addon.description}
-                    </p>
-                  )}
-                </div>
-                <div className="font-semibold text-primary pointer-events-none">
-                  +₹{addon.price}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <DialogFooter className="flex-col sm:flex-row gap-2">
-            <Button
-              variant="outline"
-              onClick={() => {
-                setIsAddonModalOpen(false);
-                setCurrentServiceForAddons(null);
-                setSelectedAddonIds([]);
-              }}
-              className="sm:order-1 border-destructive text-destructive hover:bg-destructive/10"
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="secondary"
-              onClick={skipAddonSelection}
-              className="sm:order-2"
-            >
-              Skip
-            </Button>
-            <Button
-              onClick={confirmAddonSelection}
-              className="sm:order-3"
-            >
-              Add with extras
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </div>
-  );
+                </Button>
+                <Button
+                  variant="secondary"
+                  onClick={skipAddonSelection}
+                  className="sm:order-2"
+                >
+                  Skip
+                </Button>
+                <Button
+                  onClick={confirmAddonSelection}
+                  className="sm:order-3"
+                >
+                  Add with extras
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
+      );
 }

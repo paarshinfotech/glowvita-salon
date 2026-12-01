@@ -80,7 +80,7 @@ const ServicesTable = ({
                         alt={service.name}
                         width={40}
                         height={40}
-                        className="h-10 w-10 rounded-md object-cover"
+                        className="h-10 w-10 rounded-md object-fill"
                       />
                       <div>
                         <div className="font-medium">{service.name}</div>

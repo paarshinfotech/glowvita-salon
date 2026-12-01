@@ -256,142 +256,142 @@ const ServicesOffered: React.FC<ServicesOfferedProps> = ({
               )}
 
               <div className="flex items-start gap-4 h-full">
-                <div className="relative w-24 h-24 md:w-32 md:h-32 rounded-lg overflow-hidden flex-shrink-0 bg-secondary/30">
-                  <Image
-                    src={service.image || (service.isWeddingPackage ? '/images/wedding package placeholder.png' : `https://placehold.co/400x400/png?text=${encodeURIComponent(service.name)}`)}
-                    alt={service.name}
-                    fill
-                    className="object-cover transition-transform duration-500 group-hover:scale-110"
-                  />
-                  {!service.image && !service.isWeddingPackage && (
-                    <div className="absolute inset-0 flex items-center justify-center text-muted-foreground/20">
-                      <Plus className="w-8 h-8" />
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex flex-col flex-1 h-full min-w-0">
-                  <div className="flex-1">
-                    {/* Service Name - Consistent height */}
-                    <h3 className="font-bold text-foreground text-base mb-1 pr-12 group-hover:text-primary transition-colors line-clamp-1 min-h-[1.5rem]">
-                      {service.name}
-                    </h3>
-
-                    {/* Description - Tight 2-line limit */}
-                    <p className="text-[11px] text-muted-foreground mb-2 line-clamp-2 min-h-[2rem] leading-relaxed">
-                      {service.description || "No description available"}
-                    </p>
-
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mb-2.5">
-                      <div className="flex items-center gap-1.5 px-2 py-0.5 bg-secondary/50 rounded-md">
-                        <Clock className="w-3 h-3 text-primary" />
-                        <span className="text-[10px] font-medium text-foreground">
-                          {service.isWeddingPackage ? `${service.duration} min` : formatDuration(service.duration)}
-                        </span>
-                      </div>
-                      {isSubscriptionExpired && (
-                        <p className="text-[9px] text-red-600 font-bold uppercase tracking-wider">Closed</p>
-                      )}
-                    </div>
-
-                    {service.isWeddingPackage && (
-                      <div className="mb-4 bg-rose-50/50 border border-rose-100/50 rounded-xl p-3">
-                        <div
-                          className="flex items-center justify-between cursor-pointer mb-2"
-                          onClick={(e) => togglePackage(service.id, e)}
-                        >
-                          <p className="text-[10px] font-bold text-rose-600 uppercase tracking-wider flex items-center gap-1.5">
-                            <CheckCircle className="w-3 h-3" /> What's Included ({service.servicesList?.length || 0} Services):
-                          </p>
-                          <ChevronDown className={`w-3.5 h-3.5 text-rose-500 transition-transform duration-300 ${expandedPackages[service.id] ? 'rotate-180' : ''}`} />
-                        </div>
-
-                        <div className="grid grid-cols-1 gap-1.5">
-                          {expandedPackages[service.id]
-                            ? service.servicesList?.map((inc: any, idx: number) => (
-                              <div key={idx} className="flex items-center gap-2 text-[11px] text-muted-foreground/90">
-                                <Plus className="w-2.5 h-2.5 text-rose-400" />
-                                <span>{inc.serviceName || "Service"}</span>
-                              </div>
-                            ))
-                            : service.servicesList?.slice(0, 1).map((inc: any, idx: number) => (
-                              <div key={idx} className="flex items-center gap-2 text-[11px] text-muted-foreground/90">
-                                <Plus className="w-2.5 h-2.5 text-rose-400" />
-                                <span>{inc.serviceName || "Service"}</span>
-                                {service.servicesList?.length > 1 && (
-                                  <span className="text-[9px] text-muted-foreground/50 ml-1">+{service.servicesList.length - 1} more</span>
-                                )}
-                              </div>
-                            ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {!service.isWeddingPackage && (service.weddingService?.available || service.weddingService === true) && (
-                      <div className="flex flex-wrap gap-1.5 mb-3">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold bg-rose-100 text-rose-800 uppercase tracking-wider border border-rose-200">
-                          <Heart className="h-2.5 w-2.5 mr-1" />
-                          Wedding Service
-                        </span>
+                  <div className="relative w-24 h-24 md:w-32 md:h-32 rounded-lg overflow-hidden flex-shrink-0">
+                    <Image
+                      src={service.image || (service.isWeddingPackage ? '/images/wedding package placeholder.png' : `https://placehold.co/400x400/png?text=${encodeURIComponent(service.name)}`)}
+                      alt={service.name}
+                      fill
+                      className="object-fill transition-transform duration-500 group-hover:scale-105"
+                    />
+                    {!service.image && !service.isWeddingPackage && (
+                      <div className="absolute inset-0 flex items-center justify-center text-muted-foreground/20">
+                        <Plus className="w-8 h-8" />
                       </div>
                     )}
                   </div>
 
-                  <div className="flex items-end justify-between mt-auto pt-2 border-t border-border/50">
-                    <div className="space-y-0.5">
-                      {service.discountedPrice && service.discountedPrice < service.price ? (
-                        <div>
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-muted-foreground line-through text-[10px] italic">₹{service.price}</span>
-                            <span className="font-black text-lg text-primary tracking-tight">₹{service.discountedPrice}</span>
+                  <div className="flex flex-col flex-1 h-full min-w-0">
+                    <div className="flex-1">
+                      {/* Service Name - Consistent height */}
+                      <h3 className="font-bold text-foreground text-base mb-1 pr-12 group-hover:text-primary transition-colors line-clamp-1 min-h-[1.5rem]">
+                        {service.name}
+                      </h3>
+
+                      {/* Description - Tight 2-line limit */}
+                      <p className="text-[11px] text-muted-foreground mb-2 line-clamp-2 min-h-[2rem] leading-relaxed">
+                        {service.description || "No description available"}
+                      </p>
+
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mb-2.5">
+                        <div className="flex items-center gap-1.5 px-2 py-0.5 bg-secondary/50 rounded-md">
+                          <Clock className="w-3 h-3 text-primary" />
+                          <span className="text-[10px] font-medium text-foreground">
+                            {service.isWeddingPackage ? `${service.duration} min` : formatDuration(service.duration)}
+                          </span>
+                        </div>
+                        {isSubscriptionExpired && (
+                          <p className="text-[9px] text-red-600 font-bold uppercase tracking-wider">Closed</p>
+                        )}
+                      </div>
+
+                      {service.isWeddingPackage && (
+                        <div className="mb-4 bg-rose-50/50 border border-rose-100/50 rounded-xl p-3">
+                          <div
+                            className="flex items-center justify-between cursor-pointer mb-2"
+                            onClick={(e) => togglePackage(service.id, e)}
+                          >
+                            <p className="text-[10px] font-bold text-rose-600 uppercase tracking-wider flex items-center gap-1.5">
+                              <CheckCircle className="w-3 h-3" /> What's Included ({service.servicesList?.length || 0} Services):
+                            </p>
+                            <ChevronDown className={`w-3.5 h-3.5 text-rose-500 transition-transform duration-300 ${expandedPackages[service.id] ? 'rotate-180' : ''}`} />
                           </div>
-                          <div className="text-[9px] font-black text-green-600 uppercase tracking-wider">
-                            {Math.round(((service.price - service.discountedPrice) / service.price) * 100)}% OFF
+
+                          <div className="grid grid-cols-1 gap-1.5">
+                            {expandedPackages[service.id]
+                              ? service.servicesList?.map((inc: any, idx: number) => (
+                                <div key={idx} className="flex items-center gap-2 text-[11px] text-muted-foreground/90">
+                                  <Plus className="w-2.5 h-2.5 text-rose-400" />
+                                  <span>{inc.serviceName || "Service"}</span>
+                                </div>
+                              ))
+                              : service.servicesList?.slice(0, 1).map((inc: any, idx: number) => (
+                                <div key={idx} className="flex items-center gap-2 text-[11px] text-muted-foreground/90">
+                                  <Plus className="w-2.5 h-2.5 text-rose-400" />
+                                  <span>{inc.serviceName || "Service"}</span>
+                                  {service.servicesList?.length > 1 && (
+                                    <span className="text-[9px] text-muted-foreground/50 ml-1">+{service.servicesList.length - 1} more</span>
+                                  )}
+                                </div>
+                              ))}
                           </div>
                         </div>
-                      ) : (
-                        <div className="flex items-center gap-1">
-                          <span className="font-black text-lg text-primary tracking-tight">₹{service.price}</span>
+                      )}
+
+                      {!service.isWeddingPackage && (service.weddingService?.available || service.weddingService === true) && (
+                        <div className="flex flex-wrap gap-1.5 mb-3">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold bg-rose-100 text-rose-800 uppercase tracking-wider border border-rose-200">
+                            <Heart className="h-2.5 w-2.5 mr-1" />
+                            Wedding Service
+                          </span>
                         </div>
                       )}
                     </div>
 
-                    <button
-                      className={`bg-primary text-primary-foreground hover:bg-primary/90 px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest shadow-md shadow-primary/10 transition-all duration-300 ${isSubscriptionExpired ? 'opacity-50 cursor-not-allowed grayscale' : 'hover:-translate-y-0.5'}`}
-                      disabled={isSubscriptionExpired}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        // Session storage logic same as above for consistency
-                        if (service.isWeddingPackage) {
-                          sessionStorage.setItem("selectedWeddingPackage", JSON.stringify({ ...service, isWeddingPackage: true }));
-                        } else {
-                          sessionStorage.setItem("selectedService", JSON.stringify({
-                            id: service.id,
-                            name: service.name,
-                            price: service.price,
-                            discountedPrice: service.discountedPrice,
-                            duration: service.duration,
-                            category: service.category,
-                            description: service.description,
-                            image: service.image,
-                          }));
-                        }
-                        onBookNow(service);
-                      }}
-                    >
-                      {isSubscriptionExpired ? 'Unavailable' : 'Book'}
-                    </button>
+                    <div className="flex items-end justify-between mt-auto pt-2 border-t border-border/50">
+                      <div className="space-y-0.5">
+                        {service.discountedPrice && service.discountedPrice < service.price ? (
+                          <div>
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-muted-foreground line-through text-[10px] italic">₹{service.price}</span>
+                              <span className="font-black text-lg text-primary tracking-tight">₹{service.discountedPrice}</span>
+                            </div>
+                            <div className="text-[9px] font-black text-green-600 uppercase tracking-wider">
+                              {Math.round(((service.price - service.discountedPrice) / service.price) * 100)}% OFF
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-1">
+                            <span className="font-black text-lg text-primary tracking-tight">₹{service.price}</span>
+                          </div>
+                        )}
+                      </div>
+
+                      <button
+                        className={`bg-primary text-primary-foreground hover:bg-primary/90 px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest shadow-md shadow-primary/10 transition-all duration-300 ${isSubscriptionExpired ? 'opacity-50 cursor-not-allowed grayscale' : 'hover:-translate-y-0.5'}`}
+                        disabled={isSubscriptionExpired}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          // Session storage logic same as above for consistency
+                          if (service.isWeddingPackage) {
+                            sessionStorage.setItem("selectedWeddingPackage", JSON.stringify({ ...service, isWeddingPackage: true }));
+                          } else {
+                            sessionStorage.setItem("selectedService", JSON.stringify({
+                              id: service.id,
+                              name: service.name,
+                              price: service.price,
+                              discountedPrice: service.discountedPrice,
+                              duration: service.duration,
+                              category: service.category,
+                              description: service.description,
+                              image: service.image,
+                            }));
+                          }
+                          onBookNow(service);
+                        }}
+                      >
+                        {isSubscriptionExpired ? 'Unavailable' : 'Book'}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
           ))}
-        </div>
-      ) : (
-        <EmptyState />
+            </div>
+          ) : (
+          <EmptyState />
       )}
-    </section>
-  );
+        </section>
+      );
 };
 
-export default ServicesOffered;
+      export default ServicesOffered;
