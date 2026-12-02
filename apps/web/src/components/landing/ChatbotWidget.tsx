@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { MessageSquare, X, Send, Sparkles, Loader2, RefreshCw } from "lucide-react";
+import { X, Send, Sparkles, Loader2, RefreshCw } from "lucide-react";
 import { ChatMessage, MessageItem } from "./ChatMessage";
 
 const INITIAL_GREETING: MessageItem = {
@@ -117,26 +117,30 @@ export default function ChatbotWidget() {
     <>
       {/* Floating Toggle Button */}
       <div className="fixed bottom-6 right-6 z-[9999] print:hidden">
-        <button
-          type="button"
-          onClick={() => setIsOpen(!isOpen)}
-          aria-label={isOpen ? "Close GlowVita Assistant" : "Open GlowVita Assistant"}
-          className="relative group flex items-center justify-center w-14 h-14 rounded-full shadow-2xl transition-all duration-300 transform hover:scale-105 active:scale-95 focus:outline-none focus:ring-4 focus:ring-purple-300"
-          style={{ backgroundColor: "#422A3C" }}
-        >
-          {isOpen ? (
+        {isOpen ? (
+          <button
+            type="button"
+            onClick={() => setIsOpen(false)}
+            aria-label="Close GlowVita Assistant"
+            className="relative group flex items-center justify-center w-14 h-14 rounded-full shadow-2xl transition-all duration-300 transform hover:scale-105 active:scale-95 focus:outline-none focus:ring-4 focus:ring-purple-300"
+            style={{ backgroundColor: "#422A3C" }}
+          >
             <X className="w-6 h-6 text-amber-200 transition-transform duration-200" />
-          ) : (
-            <>
-              <MessageSquare className="w-6 h-6 text-amber-200 transition-transform duration-200 group-hover:scale-110" />
-              {/* Pulsing online indicator */}
-              <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-4 w-4 bg-emerald-500 border-2 border-white"></span>
-              </span>
-            </>
-          )}
-        </button>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setIsOpen(true)}
+            aria-label="Open GlowVita Assistant"
+            className="relative group flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24 transition-all duration-300 transform hover:scale-105 active:scale-95 focus:outline-none"
+          >
+            <img
+              src="/images/Glossy%20Headset%20Assistant%20Chat%20Icons.png"
+              alt="How can I help you?"
+              className="w-full h-full object-contain drop-shadow-lg"
+            />
+          </button>
+        )}
       </div>
 
       {/* Chat Window */}
