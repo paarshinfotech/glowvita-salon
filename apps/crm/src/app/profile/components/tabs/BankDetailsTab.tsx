@@ -3,8 +3,10 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Button } from "@repo/ui/button";
 import { Input } from "@repo/ui/input";
 import { Label } from "@repo/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@repo/ui/select";
 import { useUpdateVendorProfileMutation, useUpdateSupplierProfileMutation } from '@repo/store/api';
 import { useCrmAuth } from '@/hooks/useCrmAuth';
+import { useBankOptions } from '@/hooks/useBankOptions';
 import { toast } from 'sonner';
 
 interface BankDetails {
@@ -24,6 +26,7 @@ export const BankDetailsTab = ({ bankDetails, setVendor }: BankDetailsTabProps) 
   const [updateVendorProfile] = useUpdateVendorProfileMutation();
   const [updateSupplierProfile] = useUpdateSupplierProfileMutation();
   const { role } = useCrmAuth();
+  const { bankOptions, loadingBanks } = useBankOptions();
 
   const handleSave = async () => {
     try {
@@ -91,13 +94,27 @@ export const BankDetailsTab = ({ bankDetails, setVendor }: BankDetailsTabProps) 
           </div>
           <div className="space-y-2">
             <Label htmlFor="bankName">Bank Name</Label>
-            <Input
-              id="bankName"
-              placeholder="Enter bank name"
+            <Select
               value={bankDetails?.bankName || ''}
-              onChange={(e) => handleInputChange('bankName', e.target.value)}
-              className="h-12 rounded-lg border border-border focus:border-primary text-base"
-            />
+              onValueChange={(value) => handleInputChange('bankName', value)}
+            >
+              <SelectTrigger id="bankName" className="h-12 rounded-lg border border-border focus:border-primary text-base">
+                <SelectValue placeholder={loadingBanks ? "Loading banks..." : "Select bank name"} />
+              </SelectTrigger>
+              <SelectContent className="max-h-60 overflow-y-auto">
+                {bankDetails?.bankName &&
+                  !bankOptions.some((b) => b.name === bankDetails.bankName) && (
+                    <SelectItem value={bankDetails.bankName}>
+                      {bankDetails.bankName}
+                    </SelectItem>
+                  )}
+                {bankOptions.map((bank) => (
+                  <SelectItem key={bank._id} value={bank.name}>
+                    {bank.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div className="space-y-2">
             <Label htmlFor="ifscCode">IFSC Code</Label>

@@ -16,6 +16,7 @@ import { Switch } from '@repo/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@repo/ui/select';
 import { useCreateStaffMutation, useUpdateStaffMutation, useGetWorkingHoursQuery, useGetStaffEarningsQuery, useRecordStaffPayoutMutation } from '@repo/store/api';
 import { useCrmAuth } from '@/hooks/useCrmAuth';
+import { useBankOptions } from '@/hooks/useBankOptions';
 import { toast } from 'sonner';
 import { vendorNavItems, doctorNavItems } from '@/lib/routes';
 import { Eye, EyeOff, Plus, Trash2, Clock, Calendar, RefreshCw, IndianRupee, TrendingUp } from 'lucide-react';
@@ -47,6 +48,7 @@ export const StaffFormModal = ({ isOpen, onClose, staff, initialTab = 'personal'
     const [activeTab, setActiveTab] = useState('personal');
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const { bankOptions, loadingBanks } = useBankOptions(isOpen);
 
     const { data: workingHoursData } = useGetWorkingHoursQuery(undefined, {
         skip: !isOpen
@@ -304,11 +306,6 @@ export const StaffFormModal = ({ isOpen, onClose, staff, initialTab = 'personal'
         if (name === 'accountNumber') {
             const regex = /^[0-9]*$/;
             if (!regex.test(value)) return;
-        }
-
-        // Bank Name validation: no spaces allowed
-        if (name === 'bankName') {
-            if (value.includes(' ')) return;
         }
 
         // IFSC Code: force uppercase
@@ -1038,7 +1035,35 @@ export const StaffFormModal = ({ isOpen, onClose, staff, initialTab = 'personal'
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="bankName">Bank Name</Label>
-                    <Input id="bankName" name="bankName" value={formData.bankDetails.bankName} onChange={handleBankDetailsChange} placeholder="No spaces allowed" />
+                    <Select
+                        value={formData.bankDetails.bankName || ''}
+                        onValueChange={(value) =>
+                            setFormData((prev: any) => ({
+                                ...prev,
+                                bankDetails: {
+                                    ...prev.bankDetails,
+                                    bankName: value,
+                                },
+                            }))
+                        }
+                    >
+                        <SelectTrigger id="bankName">
+                            <SelectValue placeholder={loadingBanks ? "Loading banks..." : "Select bank name"} />
+                        </SelectTrigger>
+                        <SelectContent className="max-h-60 overflow-y-auto">
+                            {formData.bankDetails.bankName &&
+                                !bankOptions.some((b) => b.name === formData.bankDetails.bankName) && (
+                                    <SelectItem value={formData.bankDetails.bankName}>
+                                        {formData.bankDetails.bankName}
+                                    </SelectItem>
+                                )}
+                            {bankOptions.map((bank) => (
+                                <SelectItem key={bank._id} value={bank.name}>
+                                    {bank.name}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
                 </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

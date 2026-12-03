@@ -21,29 +21,23 @@ export default function AppointmentTable({
     <>
       {/* Desktop Table View */}
       <div className="hidden lg:block">
-        <div className="overflow-x-auto rounded-2xl border border-border/50 scrollbar-hide">
-          <style jsx>{`
-            .scrollbar-hide::-webkit-scrollbar {
-              display: none;
-            }
-            .scrollbar-hide {
-              -ms-overflow-style: none;
-              scrollbar-width: none;
-            }
-          `}</style>
+        <div
+          className="overflow-x-auto overflow-y-auto max-h-[600px] rounded-2xl border border-border/50"
+          style={{ scrollbarWidth: 'thin', scrollbarColor: '#cbd5e1 #f1f5f9' }}
+        >
           <Table>
             <TableHeader className="bg-gradient-to-r from-muted/50 to-muted/30">
               <TableRow className="border-border/50">
-                <TableHead className="font-semibold w-32">Invoice No</TableHead>
-                <TableHead className="font-semibold w-28">Date</TableHead>
-                <TableHead className="font-semibold w-40">Client</TableHead>
-                <TableHead className="font-semibold w-32">Phone</TableHead>
-                <TableHead className="font-semibold w-64">Services</TableHead>
-                <TableHead className="font-semibold w-32">Paid By</TableHead>
-                <TableHead className="font-semibold w-24">Mode</TableHead>
-                <TableHead className="font-semibold w-32">Status</TableHead>
-                <TableHead className="text-right font-semibold w-28">Amount</TableHead>
-                <TableHead className="text-right font-semibold w-24">Actions</TableHead>
+                <TableHead className="font-semibold whitespace-nowrap">Invoice No</TableHead>
+                <TableHead className="font-semibold whitespace-nowrap">Date</TableHead>
+                <TableHead className="font-semibold whitespace-nowrap">Client</TableHead>
+                <TableHead className="font-semibold whitespace-nowrap">Phone</TableHead>
+                <TableHead className="font-semibold whitespace-nowrap">Services</TableHead>
+                <TableHead className="font-semibold whitespace-nowrap">Paid By</TableHead>
+                <TableHead className="font-semibold whitespace-nowrap">Mode</TableHead>
+                <TableHead className="font-semibold whitespace-nowrap">Status</TableHead>
+                <TableHead className="text-right font-semibold whitespace-nowrap">Amount</TableHead>
+                <TableHead className="text-right font-semibold whitespace-nowrap">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -61,62 +55,62 @@ export default function AppointmentTable({
                     className="hover:bg-muted/30 transition-colors border-border/30"
                     style={{ animationDelay: `${index * 0.05}s` }}
                   >
-                    <TableCell className="w-32">
-                      <div className="font-medium line-clamp-1" title={app.invoiceNumber || "N/A"}>{app.invoiceNumber || "N/A"}</div>
+                    <TableCell className="whitespace-nowrap">
+                      <div className="font-medium" title={app.invoiceNumber || "N/A"}>{app.invoiceNumber || "N/A"}</div>
                     </TableCell>
-                    <TableCell className="w-28">
-                      <div className="line-clamp-1" title={`${formatDate(app.date)} ${app.startTime}`}>{formatDate(app.date)}</div>
-                      <div className="text-xs text-muted-foreground line-clamp-1">
+                    <TableCell className="whitespace-nowrap">
+                      <div title={`${formatDate(app.date)} ${app.startTime}`}>{formatDate(app.date)}</div>
+                      <div className="text-xs text-muted-foreground">
                         {app.startTime}
                       </div>
                     </TableCell>
-                    <TableCell className="w-40">
-                      <div className="font-medium line-clamp-1" title={app.clientName || app.client?.fullName}>{app.clientName || app.client?.fullName}</div>
+                    <TableCell className="whitespace-nowrap">
+                      <div className="font-medium max-w-[160px] truncate" title={app.clientName || app.client?.fullName}>{app.clientName || app.client?.fullName}</div>
                     </TableCell>
-                    <TableCell className="w-32">
-                      <div className="text-sm line-clamp-1" title={app.clientPhone || app.client?.phone}>{app.clientPhone || app.client?.phone}</div>
+                    <TableCell className="whitespace-nowrap">
+                      <div className="text-sm" title={app.clientPhone || app.client?.phone}>{app.clientPhone || app.client?.phone}</div>
                     </TableCell>
-                    <TableCell className="w-64">
+                    <TableCell className="max-w-[260px]">
                       <div className="space-y-1" title={app.serviceItems?.map((item: any) => item.serviceName).join(', ') || app.serviceName || 'No services'}>
                         {app.serviceItems && app.serviceItems.length > 0 ? (
                           <>
                             {app.serviceItems.slice(0, 2).map((item: any, idx: number) => (
-                              <div key={idx} className="text-sm flex items-center line-clamp-1">
+                              <div key={idx} className="text-sm flex items-center max-w-[240px]">
                                 <Scissors className="w-4 h-4 mr-1 text-blue-600 flex-shrink-0" />
-                                <span className="truncate">{item.serviceName}</span>
+                                <span className="min-w-0 flex-1 truncate" title={item.serviceName}>{item.serviceName}</span>
                               </div>
                             ))}
                             {app.serviceItems.length > 2 && (
-                              <div className="text-xs text-muted-foreground line-clamp-1">
+                              <div className="text-xs text-muted-foreground">
                                 +{app.serviceItems.length - 2} more services
                               </div>
                             )}
                           </>
                         ) : app.serviceName ? (
-                          <div className="text-sm flex items-center line-clamp-1">
+                          <div className="text-sm flex items-center max-w-[240px]">
                             <Scissors className="w-4 h-4 mr-1 text-blue-600 flex-shrink-0" />
-                            <span className="truncate">{app.serviceName}</span>
+                            <span className="min-w-0 flex-1 truncate" title={app.serviceName}>{app.serviceName}</span>
                           </div>
                         ) : (
                           <div className="text-sm text-muted-foreground">No services</div>
                         )}
                       </div>
                     </TableCell>
-                    <TableCell className="w-32">
-                      <div className="text-sm line-clamp-1" title={app.paymentMethod}>{app.paymentMethod}</div>
+                    <TableCell className="whitespace-nowrap">
+                      <div className="text-sm" title={app.paymentMethod}>{app.paymentMethod}</div>
                     </TableCell>
-                    <TableCell className="w-24">
+                    <TableCell className="whitespace-nowrap">
                       <div className={`text-xs px-2 py-1 rounded-full w-fit font-medium capitalize ${app.mode === 'online' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'}`}>
                         {app.mode || 'offline'}
                       </div>
                     </TableCell>
-                    <TableCell className="w-32">
-                      <div className="text-sm line-clamp-1 uppercase" title={app.status}>{app.status}</div>
+                    <TableCell className="whitespace-nowrap">
+                      <div className="text-sm uppercase" title={app.status}>{app.status}</div>
                     </TableCell>
-                    <TableCell className="text-right w-28">
+                    <TableCell className="text-right whitespace-nowrap">
                       <div className="font-medium">{formatCurrency(app.finalAmount || app.totalAmount)}</div>
                     </TableCell>
-                    <TableCell className="text-right w-24">
+                    <TableCell className="text-right whitespace-nowrap">
                       <div className="flex justify-end gap-1">
                         <div className="relative group/tip">
                           <Button

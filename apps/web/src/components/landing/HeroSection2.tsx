@@ -302,7 +302,7 @@ const HeroSection2 = () => {
 
         {/* Welcome tag */}
         <h3 className="text-amber-100 text-[10px] sm:text-xs md:text-xs lg:text-sm font-medium tracking-[0.2em] sm:tracking-[0.25em] md:tracking-[0.3em] uppercase">
-          WELCOME TO GLOWVITA SALON
+          WELCOME TO GLOWVITA
         </h3>
 
         {/* Main heading */}
