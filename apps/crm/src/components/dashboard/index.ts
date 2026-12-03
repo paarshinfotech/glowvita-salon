@@ -8,4 +8,6 @@ export { StatCard } from './StatCard';
 export { TopServicesChart } from './TopServicesChart';
 export { TopSellingProductsChart } from './TopSellingProductsChart';
 export { UpcomingAppointments } from './UpcomingAppointments';
+export { StaffCommissionDashboard } from './StaffCommissionDashboard';
+export { TeamMemberDashboard } from './TeamMemberDashboard';
 export { VendorDashboard, SupplierDashboard, DoctorDashboard } from './role-specific';

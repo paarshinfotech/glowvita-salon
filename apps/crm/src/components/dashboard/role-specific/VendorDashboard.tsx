@@ -7,7 +7,9 @@ import {
   ClientFeedback,
   TopServicesChart,
   TopSellingProductsChart,
-  DynamicDateFilter
+  DynamicDateFilter,
+  StaffCommissionDashboard,
+  TeamMemberDashboard
 } from '../index';
 import { HierarchicalDateFilter } from '../HierarchicalDateFilter';
 
@@ -322,7 +324,7 @@ export default function VendorDashboard({
         </div>
 
         {/* Tables */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start mb-6">
           <TopSellingProductsChart
             filterType={filterType}
             presetPeriod={presetPeriod}
@@ -333,6 +335,17 @@ export default function VendorDashboard({
             selectedDay={selectedDay ?? undefined}
           />
           <ClientFeedback />
+        </div>
+
+        {/* Staff Commission & Team Member Dashboards */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          <StaffCommissionDashboard
+            filterType={filterType}
+            presetPeriod={presetPeriod}
+            startDate={startDate}
+            endDate={endDate}
+          />
+          <TeamMemberDashboard />
         </div>
       </div>
     </div>
