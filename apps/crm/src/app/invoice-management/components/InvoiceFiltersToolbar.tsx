@@ -189,8 +189,8 @@ const InvoiceFiltersToolbar = ({
       </div>
 
       {/* Date Range Filters */}
-      <div className="flex flex-col sm:flex-row gap-4">
-        <div className="flex flex-col gap-2 flex-1">
+      <div className="flex flex-col sm:flex-row flex-wrap items-start sm:items-end gap-4">
+        <div className="flex flex-col gap-2 w-full sm:w-48">
           <Label htmlFor="startDate" className="text-sm font-medium">Start Date</Label>
           <div className="relative">
             <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -198,14 +198,14 @@ const InvoiceFiltersToolbar = ({
               id="startDate"
               type="date"
               placeholder="Start Date"
-              className="pl-10 h-12 rounded-lg border-border"
+              className="pl-10 h-11 rounded-lg border-border w-full"
               value={startDate}
               onChange={(e) => onStartDateChange(e.target.value)}
             />
           </div>
         </div>
 
-        <div className="flex flex-col gap-2 flex-1">
+        <div className="flex flex-col gap-2 w-full sm:w-48">
           <Label htmlFor="endDate" className="text-sm font-medium">End Date</Label>
           <div className="relative">
             <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -213,7 +213,7 @@ const InvoiceFiltersToolbar = ({
               id="endDate"
               type="date"
               placeholder="End Date"
-              className="pl-10 h-12 rounded-lg border-border"
+              className="pl-10 h-11 rounded-lg border-border w-full"
               value={endDate}
               onChange={(e) => onEndDateChange(e.target.value)}
             />
@@ -224,7 +224,7 @@ const InvoiceFiltersToolbar = ({
           <Button
             variant="outline"
             onClick={onClearDateFilters}
-            className="h-12 self-end rounded-lg"
+            className="h-11 self-start sm:self-end rounded-lg"
           >
             Clear Dates
           </Button>

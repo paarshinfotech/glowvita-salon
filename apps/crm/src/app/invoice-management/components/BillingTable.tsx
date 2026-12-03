@@ -33,28 +33,22 @@ export default function BillingTable({ billings, onViewInvoice, onDownloadInvoic
     <>
       {/* Desktop Table View */}
       <div className="hidden lg:block">
-        <div className="overflow-x-auto rounded-2xl border border-border/50 scrollbar-hide">
-          <style jsx>{`
-            .scrollbar-hide::-webkit-scrollbar {
-              display: none;
-            }
-            .scrollbar-hide {
-              -ms-overflow-style: none;
-              scrollbar-width: none;
-            }
-          `}</style>
+        <div
+          className="overflow-x-auto overflow-y-auto max-h-[600px] rounded-2xl border border-border/50"
+          style={{ scrollbarWidth: 'thin', scrollbarColor: '#cbd5e1 #f1f5f9' }}
+        >
           <Table>
             <TableHeader className="bg-gradient-to-r from-muted/50 to-muted/30">
               <TableRow className="border-border/50">
-                <TableHead className="font-semibold w-32">Invoice No</TableHead>
-                <TableHead className="font-semibold w-28">Date</TableHead>
-                <TableHead className="font-semibold w-40">Client</TableHead>
-                <TableHead className="font-semibold w-32">Phone</TableHead>
-                <TableHead className="font-semibold w-64">Items</TableHead>
-                <TableHead className="font-semibold w-32">Paid By</TableHead>
-                <TableHead className="font-semibold w-32">Billing Type</TableHead>
-                <TableHead className="text-right font-semibold w-28">Amount</TableHead>
-                <TableHead className="text-right font-semibold w-24">Actions</TableHead>
+                <TableHead className="font-semibold whitespace-nowrap">Invoice No</TableHead>
+                <TableHead className="font-semibold whitespace-nowrap">Date</TableHead>
+                <TableHead className="font-semibold whitespace-nowrap">Client</TableHead>
+                <TableHead className="font-semibold whitespace-nowrap">Phone</TableHead>
+                <TableHead className="font-semibold whitespace-nowrap">Items</TableHead>
+                <TableHead className="font-semibold whitespace-nowrap">Paid By</TableHead>
+                <TableHead className="font-semibold whitespace-nowrap">Billing Type</TableHead>
+                <TableHead className="text-right font-semibold whitespace-nowrap">Amount</TableHead>
+                <TableHead className="text-right font-semibold whitespace-nowrap">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -72,46 +66,46 @@ export default function BillingTable({ billings, onViewInvoice, onDownloadInvoic
                     className="hover:bg-muted/30 transition-colors border-border/30"
                     style={{ animationDelay: `${index * 0.05}s` }}
                   >
-                    <TableCell className="w-32">
-                      <div className="font-medium line-clamp-1" title={billing.invoiceNumber}>{billing.invoiceNumber}</div>
+                    <TableCell className="whitespace-nowrap">
+                      <div className="font-medium" title={billing.invoiceNumber}>{billing.invoiceNumber}</div>
                     </TableCell>
-                    <TableCell className="w-28">
-                      <div className="line-clamp-1" title={formatDate(billing.createdAt)}>{formatDate(billing.createdAt)}</div>
+                    <TableCell className="whitespace-nowrap">
+                      <div title={formatDate(billing.createdAt)}>{formatDate(billing.createdAt)}</div>
                     </TableCell>
-                    <TableCell className="w-40">
-                      <div className="font-medium line-clamp-1" title={billing.clientInfo.fullName}>{billing.clientInfo.fullName}</div>
+                    <TableCell className="whitespace-nowrap">
+                      <div className="font-medium max-w-[160px] truncate" title={billing.clientInfo.fullName}>{billing.clientInfo.fullName}</div>
                     </TableCell>
-                    <TableCell className="w-32">
-                      <div className="text-sm line-clamp-1" title={billing.clientInfo.phone}>{billing.clientInfo.phone}</div>
+                    <TableCell className="whitespace-nowrap">
+                      <div className="text-sm" title={billing.clientInfo.phone}>{billing.clientInfo.phone}</div>
                     </TableCell>
-                    <TableCell className="w-64">
+                    <TableCell className="max-w-[260px]">
                       <div className="space-y-1" title={billing.items.map(item => `${item.itemType}: ${item.name} (x${item.quantity})`).join(', ')}>
                         {billing.items.slice(0, 2).map((item: BillingItem, index: number) => (
-                          <div key={index} className="text-sm flex items-center line-clamp-1">
+                          <div key={index} className="text-sm flex items-center max-w-[240px]">
                             <span className="inline-flex items-center text-sm flex-shrink-0">
                               {getItemTypeDisplay(item.itemType)}
                             </span>
-                            <span className="ml-1 truncate">: {item.name}</span>
+                            <span className="ml-1 min-w-0 flex-1 truncate" title={item.name}>: {item.name}</span>
                             <span className="ml-2 text-sm flex-shrink-0">(x{item.quantity})</span>
                           </div>
                         ))}
                         {billing.items.length > 2 && (
-                          <div className="text-xs text-muted-foreground line-clamp-1">
+                          <div className="text-xs text-muted-foreground">
                             +{billing.items.length - 2} more items
                           </div>
                         )}
                       </div>
                     </TableCell>
-                    <TableCell className="w-32">
-                      <div className="text-sm line-clamp-1" title={billing.paymentMethod}>{billing.paymentMethod}</div>
+                    <TableCell className="whitespace-nowrap">
+                      <div className="text-sm" title={billing.paymentMethod}>{billing.paymentMethod}</div>
                     </TableCell>
-                    <TableCell className="w-32">
-                      <div className="text-sm line-clamp-1" title={billing.billingType}>{billing.billingType}</div>
+                    <TableCell className="whitespace-nowrap">
+                      <div className="text-sm" title={billing.billingType}>{billing.billingType}</div>
                     </TableCell>
-                    <TableCell className="text-right w-28">
+                    <TableCell className="text-right whitespace-nowrap">
                       <div className="font-medium">{formatCurrency(billing.totalAmount)}</div>
                     </TableCell>
-                    <TableCell className="text-right w-24">
+                    <TableCell className="text-right whitespace-nowrap">
                       <div className="flex justify-end gap-1">
                         <div className="relative group/tip">
                           <Button
@@ -211,12 +205,12 @@ export default function BillingTable({ billings, onViewInvoice, onDownloadInvoic
                   {/* Display individual items */}
                   <div className="space-y-1">
                     {billing.items.slice(0, 2).map((item: BillingItem, index: number) => (
-                      <div key={index} className="text-sm flex items-center">
-                        <span className="inline-flex items-center text-sm">
+                      <div key={index} className="text-sm flex items-center min-w-0">
+                        <span className="inline-flex items-center text-sm flex-shrink-0">
                           {getItemTypeDisplay(item.itemType)}
                         </span>
-                        <span className="ml-1">: {item.name}</span>
-                        <span className="ml-2 text-sm">(x{item.quantity})</span>
+                        <span className="ml-1 min-w-0 flex-1 truncate" title={item.name}>: {item.name}</span>
+                        <span className="ml-2 text-sm flex-shrink-0">(x{item.quantity})</span>
                       </div>
                     ))}
                     {billing.items.length > 2 && (
