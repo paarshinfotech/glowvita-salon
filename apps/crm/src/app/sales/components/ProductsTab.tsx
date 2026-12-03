@@ -1105,7 +1105,7 @@ export default function ProductsTab({
               <SelectTrigger className="w-full sm:w-[180px] h-12 rounded-lg border-border hover:border-primary">
                 <SelectValue placeholder="All Categories" />
               </SelectTrigger>
-              <SelectContent className="rounded-lg border border-border/40">
+              <SelectContent className="rounded-lg border border-border/40 max-h-60 overflow-y-auto">
                 <SelectItem value="all">All Categories</SelectItem>
                 {availableCategories.map((category: any) => (
                   <SelectItem key={category._id} value={category.name}>
@@ -1118,7 +1118,10 @@ export default function ProductsTab({
 
           {/* Products Table */}
           <div className="flex-1 flex flex-col min-h-0">
-            <div className="flex-1 overflow-auto">
+            <div
+              className="max-h-[450px] overflow-y-auto overflow-x-auto"
+              style={{ scrollbarWidth: 'thin', scrollbarColor: '#cbd5e1 #f1f5f9' }}
+            >
               <Table>
                 <TableHeader>
                   <TableRow>

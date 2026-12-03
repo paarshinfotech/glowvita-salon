@@ -16,6 +16,7 @@ import { Switch } from '@repo/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@repo/ui/select';
 import { useCreateStaffMutation, useUpdateStaffMutation, useGetWorkingHoursQuery, useGetStaffEarningsQuery, useRecordStaffPayoutMutation } from '@repo/store/api';
 import { useCrmAuth } from '@/hooks/useCrmAuth';
+import { useBankOptions } from '@/hooks/useBankOptions';
 import { toast } from 'sonner';
 import { vendorNavItems, doctorNavItems } from '@/lib/routes';
 import { Eye, EyeOff, Plus, Trash2, Clock, Calendar, RefreshCw, IndianRupee, TrendingUp } from 'lucide-react';
@@ -30,33 +31,6 @@ const scrollbarStyle = `
     scrollbar-width: none;
   }
 `;
-
-let cachedBankOptions: Array<{ _id: string; name: string }> | null = null;
-let bankFetchPromise: Promise<Array<{ _id: string; name: string }>> | null = null;
-
-async function loadBankOptions(): Promise<Array<{ _id: string; name: string }>> {
-    if (cachedBankOptions) return cachedBankOptions;
-    if (!bankFetchPromise) {
-        bankFetchPromise = fetch('/api/crm/superdata?type=bank')
-            .then(async (res) => {
-                if (!res.ok) return [];
-                const data = await res.json();
-                if (Array.isArray(data)) {
-                    cachedBankOptions = data;
-                    return data;
-                }
-                return [];
-            })
-            .catch((err) => {
-                console.error('Error fetching bank list:', err);
-                return [];
-            })
-            .finally(() => {
-                bankFetchPromise = null;
-            });
-    }
-    return bankFetchPromise;
-}
 
 interface StaffFormModalProps {
     isOpen: boolean;
@@ -74,28 +48,7 @@ export const StaffFormModal = ({ isOpen, onClose, staff, initialTab = 'personal'
     const [activeTab, setActiveTab] = useState('personal');
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-    const [bankOptions, setBankOptions] = useState<Array<{ _id: string; name: string }>>(
-        () => cachedBankOptions || []
-    );
-    const [loadingBanks, setLoadingBanks] = useState(false);
-
-    useEffect(() => {
-        if (cachedBankOptions) {
-            setBankOptions(cachedBankOptions);
-            return;
-        }
-        let active = true;
-        setLoadingBanks(true);
-        loadBankOptions().then((data) => {
-            if (active) {
-                setBankOptions(data);
-                setLoadingBanks(false);
-            }
-        });
-        return () => {
-            active = false;
-        };
-    }, [isOpen]);
+    const { bankOptions, loadingBanks } = useBankOptions(isOpen);
 
     const { data: workingHoursData } = useGetWorkingHoursQuery(undefined, {
         skip: !isOpen
