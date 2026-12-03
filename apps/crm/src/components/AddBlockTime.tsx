@@ -1,10 +1,12 @@
 "use client";
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useAppDispatch, useAppSelector } from '@repo/store/hooks';
 import { blockTimeActions } from '@repo/store/slices/blockTimeSlice';
+import { glowvitaApi } from '@repo/store/api';
 import { RootState } from '@repo/store';
 import { format, parseISO } from 'date-fns';
+import { useCrmAuth } from '@/hooks/useCrmAuth';
 import { Button } from '@repo/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@repo/ui/dialog';
 import { Input } from '@repo/ui/input';
@@ -64,11 +66,12 @@ const AddBlockTime: React.FC<AddBlockTimeProps> = ({
   onStaffChange
 }) => {
   const dispatch = useAppDispatch();
+  const { role } = useCrmAuth();
   const { status, error } = useAppSelector((state: RootState) => state.blockTime);
 
   const [selectedStaffId, setSelectedStaffId] = useState(propSelectedStaffId || defaultStaffId);
   const [date, setDate] = useState<string>(() => {
-    if (!initialDate) return '';
+    if (!initialDate) return format(new Date(), 'yyyy-MM-dd');
     try {
       const d = initialDate instanceof Date ? initialDate : parseISO(initialDate);
       return format(d, 'yyyy-MM-dd');
@@ -86,86 +89,126 @@ const AddBlockTime: React.FC<AddBlockTimeProps> = ({
 
   const isLoading = status === 'loading';
 
+  // Fetch salon/doctor working hours for the selected date
+  const { data: workingHoursData, isFetching: isFetchingWorkingHours } = role === 'doctor'
+    ? glowvitaApi.useGetCrmDoctorWorkingHoursQuery(undefined, { skip: !open })
+    : glowvitaApi.useGetWorkingHoursQuery(
+        date || format(new Date(), 'yyyy-MM-dd'),
+        { skip: !open || !date }
+      );
+
+  // Sync date when dialog opens with a new initialDate
+  useEffect(() => {
+    if (open && initialDate) {
+      try {
+        const d = initialDate instanceof Date ? initialDate : parseISO(initialDate);
+        setDate(format(d, 'yyyy-MM-dd'));
+      } catch {
+        setDate(format(new Date(), 'yyyy-MM-dd'));
+      }
+    }
+  }, [open, initialDate]);
+
   // Update selected staff when prop changes
   useEffect(() => {
     if (propSelectedStaffId) {
       setSelectedStaffId(propSelectedStaffId);
+    } else if (defaultStaffId) {
+      setSelectedStaffId(defaultStaffId);
     }
-  }, [propSelectedStaffId]);
+  }, [propSelectedStaffId, defaultStaffId]);
 
-  // Generate available time slots when staff or date changes
+  // Helper to parse "HH:MM" or "h:MM AM/PM" to minutes since midnight
+  const parseToMinutes = (timeStr?: string): number | null => {
+    if (!timeStr) return null;
+    const clean = timeStr.trim().toUpperCase();
+    const isAM = clean.includes('AM');
+    const isPM = clean.includes('PM');
+    const timePart = clean.replace(/[AP]M$/, '').trim();
+    const [hStr, mStr = '0'] = timePart.split(':');
+    let h = parseInt(hStr, 10);
+    const m = parseInt(mStr, 10);
+    if (isNaN(h) || isNaN(m)) return null;
+    if (isPM && h < 12) h += 12;
+    if (isAM && h === 12) h = 0;
+    return h * 60 + m;
+  };
+
+  const formatMinutes = (totalMins: number): string => {
+    const h = Math.floor(totalMins / 60);
+    const m = totalMins % 60;
+    return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
+  };
+
+  // Resolve salon working hours for the chosen date
+  const salonDayHours = useMemo(() => {
+    const fallback = { startMin: 9 * 60, endMin: 21 * 60, isWorking: true };
+    if (!workingHoursData || !date) return fallback;
+
+    const list = role === 'doctor'
+      ? workingHoursData.workingHoursArray
+      : workingHoursData.workingHours;
+
+    if (!Array.isArray(list) || list.length === 0) return fallback;
+
+    const selected = parseISO(date);
+    const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const targetDay = dayNames[selected.getDay()];
+    const dayEntry = list.find((d: any) => String(d.day || '').toLowerCase() === targetDay.toLowerCase());
+
+    if (!dayEntry) return fallback;
+
+    const isWorking = role === 'doctor'
+      ? dayEntry.isOpen !== false
+      : dayEntry.isWorking !== false;
+
+    if (!isWorking) {
+      return { startMin: 0, endMin: 0, isWorking: false };
+    }
+
+    const startMin = parseToMinutes(role === 'doctor' ? dayEntry.open : dayEntry.startTime);
+    const endMin = parseToMinutes(role === 'doctor' ? dayEntry.close : dayEntry.endTime);
+
+    if (startMin === null || endMin === null || endMin <= startMin) {
+      return fallback;
+    }
+
+    return { startMin, endMin, isWorking: true };
+  }, [workingHoursData, date, role]);
+
+  // Generate available 30-minute time slots as per salon start and end time
   useEffect(() => {
-    const generateAvailableSlots = () => {
-      if (!selectedStaffId || !date) {
-        setAvailableSlots([]);
-        return;
-      }
-
-      const staff = staffMembers.find(s => s._id === selectedStaffId);
-
-      if (!staff) {
-        setAvailableSlots([]);
-        return;
-      }
-
-      // Default working hours (9 AM to 5 PM)
-      const defaultStartHour = 9;
-      const defaultEndHour = 17;
-
-      setIsLoadingSlots(true);
-
-      try {
-        let startHour = defaultStartHour;
-        let endHour = defaultEndHour;
-
-        // Use staff's working hours if available
-        if (staff.workingHours?.start && staff.workingHours?.end) {
-          try {
-            const [startH, startM] = staff.workingHours.start.split(':').map(Number);
-            const [endH, endM] = staff.workingHours.end.split(':').map(Number);
-
-            if (!isNaN(startH) && !isNaN(endH)) {
-              startHour = startH;
-              // If there are minutes, add 1 to the end hour to include the full hour
-              endHour = endH + (endM > 0 ? 1 : 0);
-
-              // Ensure end hour is after start hour
-              if (endHour <= startHour) {
-                endHour = startHour + 8; // Default to 8-hour shift if invalid range
-              }
-            }
-          } catch (e) {
-            console.error('Error parsing working hours:', e);
-          }
-        }
-
-        // Generate 30-minute slots between start and end time
-        const slots: string[] = [];
-        for (let hour = startHour; hour <= endHour; hour++) {
-          // Only add :00 and :30 minutes for each hour
-          if (hour < endHour) {
-            slots.push(`${hour.toString().padStart(2, '0')}:00`);
-          }
-          if (hour < endHour) {
-            slots.push(`${hour.toString().padStart(2, '0')}:30`);
-          }
-        }
-
-        setAvailableSlots(slots);
-      } catch (error) {
-        console.error('Error generating time slots:', error);
-        setAvailableSlots([]);
-        toast.error('Failed to generate available time slots');
-      } finally {
-        setIsLoadingSlots(false);
-      }
-    };
-
-    // Only generate slots if the dialog is open
-    if (open) {
-      generateAvailableSlots();
+    if (!open) return;
+    if (!selectedStaffId || !date) {
+      setAvailableSlots([]);
+      return;
     }
-  }, [selectedStaffId, date, staffMembers, open]);
+
+    setIsLoadingSlots(true);
+    try {
+      if (!salonDayHours.isWorking) {
+        setAvailableSlots([]);
+        return;
+      }
+
+      const slots: string[] = [];
+      for (let mins = salonDayHours.startMin; mins <= salonDayHours.endMin; mins += 30) {
+        slots.push(formatMinutes(mins));
+      }
+
+      setAvailableSlots(slots);
+
+      // Clear selected times if they fall outside the new salon hours
+      setStartTime((prev) => (prev && slots.slice(0, -1).includes(prev) ? prev : ''));
+      setEndTime((prev) => (prev && slots.includes(prev) ? prev : ''));
+    } catch (error) {
+      console.error('Error generating time slots:', error);
+      setAvailableSlots([]);
+      toast.error('Failed to generate available time slots');
+    } finally {
+      setIsLoadingSlots(false);
+    }
+  }, [selectedStaffId, date, open, salonDayHours]);
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
@@ -278,7 +321,7 @@ const AddBlockTime: React.FC<AddBlockTimeProps> = ({
                 <User className="h-4 w-4 mr-2 text-gray-500" />
                 <SelectValue placeholder="Choose a staff member" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="max-h-60 overflow-y-auto">
                 {staffMembers.length === 0 ? (
                   <div className="p-4 text-center text-sm text-gray-500">
                     No staff members available
@@ -350,27 +393,33 @@ const AddBlockTime: React.FC<AddBlockTimeProps> = ({
               </label>
               <Select
                 value={startTime}
-                onValueChange={setStartTime}
-                disabled={!selectedStaffId || isLoading || isLoadingSlots || availableSlots.length === 0}
+                onValueChange={(val) => {
+                  setStartTime(val);
+                  if (endTime && endTime <= val) {
+                    setEndTime('');
+                  }
+                }}
+                disabled={!selectedStaffId || isLoading || isLoadingSlots || isFetchingWorkingHours || availableSlots.length < 2}
               >
                 <SelectTrigger className="h-12">
                   <Clock className="h-4 w-4 mr-2 text-gray-500" />
                   <SelectValue
                     placeholder={
                       !selectedStaffId ? "Select staff first" :
-                        isLoadingSlots ? "Loading..." :
-                          availableSlots.length === 0 ? "No slots available" :
-                            "Start time"
+                        (isLoadingSlots || isFetchingWorkingHours) ? "Loading..." :
+                          !salonDayHours.isWorking ? "Salon closed" :
+                            availableSlots.length < 2 ? "No slots available" :
+                              "Start time"
                     }
                   />
                 </SelectTrigger>
-                <SelectContent>
-                  {availableSlots.length === 0 ? (
+                <SelectContent className="max-h-60 overflow-y-auto">
+                  {availableSlots.length < 2 ? (
                     <SelectItem value="no-slots" disabled>
-                      {isLoadingSlots ? 'Loading time slots...' : 'No time slots available'}
+                      {(isLoadingSlots || isFetchingWorkingHours) ? 'Loading time slots...' : !salonDayHours.isWorking ? 'Salon is closed on this day' : 'No time slots available'}
                     </SelectItem>
                   ) : (
-                    availableSlots.map((slot) => (
+                    availableSlots.slice(0, -1).map((slot) => (
                       <SelectItem key={`start-${slot}`} value={slot}>
                         {slot}
                       </SelectItem>
@@ -402,7 +451,7 @@ const AddBlockTime: React.FC<AddBlockTimeProps> = ({
                     }
                   />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="max-h-60 overflow-y-auto">
                   {availableSlots.length === 0 ? (
                     <SelectItem value="no-slots" disabled>
                       No time slots available

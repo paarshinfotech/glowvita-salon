@@ -94,6 +94,13 @@ export const PUT = authMiddlewareCrm(async (req, { params }) => {
             updateObject.clientName = updateObject.clientName;
         }
 
+        // Keep finalAmount and amountRemaining in sync when totalAmount is updated
+        if (updateObject.totalAmount !== undefined) {
+            updateObject.finalAmount = updateObject.totalAmount;
+            const currentPaid = Number(existingAppointment.amountPaid ?? existingAppointment.payment?.paid ?? 0);
+            updateObject.amountRemaining = Math.max(0, Number(updateObject.totalAmount) - currentPaid);
+        }
+
         if (updateObject.status === 'completed' || updateObject.status === 'completed without payment') {
             try {
                 const { default: InvoiceModel } = await import('@repo/lib/models/Invoice/Invoice.model');

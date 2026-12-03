@@ -1092,25 +1092,13 @@ export default function CalendarPage() {
           </Dialog>
         )}
 
-        <Dialog
+        <AddBlockTime
           open={isBlockTimeModalOpen}
-          onOpenChange={setIsBlockTimeModalOpen}
-        >
-          <DialogContent className="sm:max-w-[500px]">
-            <DialogHeader>
-              <DialogTitle>Add Block Time</DialogTitle>
-            </DialogHeader>
-            <div className="py-4">
-              <AddBlockTime
-                open={isBlockTimeModalOpen}
-                onClose={handleCloseBlockTimeModal}
-                initialDate={selectedDateForBlock?.toISOString().split("T")[0]}
-                staffMembers={staffData}
-                defaultStaffId={selectedStaffId}
-              />
-            </div>
-          </DialogContent>
-        </Dialog>
+          onClose={handleCloseBlockTimeModal}
+          initialDate={(selectedDateForBlock || selectedDate)?.toISOString().split("T")[0]}
+          staffMembers={staffData}
+          defaultStaffId={selectedStaffId}
+        />
 
         <CancelAppointmentDialog
           open={showCancelDialog}

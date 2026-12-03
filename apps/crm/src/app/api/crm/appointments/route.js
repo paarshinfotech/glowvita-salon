@@ -711,9 +711,11 @@ export const PUT = withSubscriptionCheck(async (req, { params }) => {
             updatedAppointment[key] = updateData[key];
         });
 
-        // Ensure totalAmount and finalAmount are in sync if updated
+        // Ensure totalAmount, finalAmount, and amountRemaining are in sync if updated
         if (updateData.totalAmount !== undefined) {
             updatedAppointment.finalAmount = updateData.totalAmount;
+            const currentPaid = Number(updatedAppointment.amountPaid ?? updatedAppointment.payment?.paid ?? 0);
+            updatedAppointment.amountRemaining = Math.max(0, Number(updateData.totalAmount) - currentPaid);
         }
 
         // Support both naming conventions for discount in updates
