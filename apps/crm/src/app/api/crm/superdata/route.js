@@ -18,7 +18,7 @@ export const GET = authMiddlewareCrm(async (req) => {
         }
 
 
-        const items = await SuperDataModel.find({ type }).sort({ name: 1 });
+        const items = await SuperDataModel.find({ type }).sort({ name: 1 }).lean();
 
 
         return NextResponse.json(items, { status: 200 });

@@ -31,6 +31,33 @@ const scrollbarStyle = `
   }
 `;
 
+let cachedBankOptions: Array<{ _id: string; name: string }> | null = null;
+let bankFetchPromise: Promise<Array<{ _id: string; name: string }>> | null = null;
+
+async function loadBankOptions(): Promise<Array<{ _id: string; name: string }>> {
+    if (cachedBankOptions) return cachedBankOptions;
+    if (!bankFetchPromise) {
+        bankFetchPromise = fetch('/api/crm/superdata?type=bank')
+            .then(async (res) => {
+                if (!res.ok) return [];
+                const data = await res.json();
+                if (Array.isArray(data)) {
+                    cachedBankOptions = data;
+                    return data;
+                }
+                return [];
+            })
+            .catch((err) => {
+                console.error('Error fetching bank list:', err);
+                return [];
+            })
+            .finally(() => {
+                bankFetchPromise = null;
+            });
+    }
+    return bankFetchPromise;
+}
+
 interface StaffFormModalProps {
     isOpen: boolean;
     onClose: () => void;
@@ -47,6 +74,28 @@ export const StaffFormModal = ({ isOpen, onClose, staff, initialTab = 'personal'
     const [activeTab, setActiveTab] = useState('personal');
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const [bankOptions, setBankOptions] = useState<Array<{ _id: string; name: string }>>(
+        () => cachedBankOptions || []
+    );
+    const [loadingBanks, setLoadingBanks] = useState(false);
+
+    useEffect(() => {
+        if (cachedBankOptions) {
+            setBankOptions(cachedBankOptions);
+            return;
+        }
+        let active = true;
+        setLoadingBanks(true);
+        loadBankOptions().then((data) => {
+            if (active) {
+                setBankOptions(data);
+                setLoadingBanks(false);
+            }
+        });
+        return () => {
+            active = false;
+        };
+    }, [isOpen]);
 
     const { data: workingHoursData } = useGetWorkingHoursQuery(undefined, {
         skip: !isOpen
@@ -304,11 +353,6 @@ export const StaffFormModal = ({ isOpen, onClose, staff, initialTab = 'personal'
         if (name === 'accountNumber') {
             const regex = /^[0-9]*$/;
             if (!regex.test(value)) return;
-        }
-
-        // Bank Name validation: no spaces allowed
-        if (name === 'bankName') {
-            if (value.includes(' ')) return;
         }
 
         // IFSC Code: force uppercase
@@ -1038,7 +1082,35 @@ export const StaffFormModal = ({ isOpen, onClose, staff, initialTab = 'personal'
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="bankName">Bank Name</Label>
-                    <Input id="bankName" name="bankName" value={formData.bankDetails.bankName} onChange={handleBankDetailsChange} placeholder="No spaces allowed" />
+                    <Select
+                        value={formData.bankDetails.bankName || ''}
+                        onValueChange={(value) =>
+                            setFormData((prev: any) => ({
+                                ...prev,
+                                bankDetails: {
+                                    ...prev.bankDetails,
+                                    bankName: value,
+                                },
+                            }))
+                        }
+                    >
+                        <SelectTrigger id="bankName">
+                            <SelectValue placeholder={loadingBanks ? "Loading banks..." : "Select bank name"} />
+                        </SelectTrigger>
+                        <SelectContent className="max-h-60 overflow-y-auto">
+                            {formData.bankDetails.bankName &&
+                                !bankOptions.some((b) => b.name === formData.bankDetails.bankName) && (
+                                    <SelectItem value={formData.bankDetails.bankName}>
+                                        {formData.bankDetails.bankName}
+                                    </SelectItem>
+                                )}
+                            {bankOptions.map((bank) => (
+                                <SelectItem key={bank._id} value={bank.name}>
+                                    {bank.name}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
                 </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
