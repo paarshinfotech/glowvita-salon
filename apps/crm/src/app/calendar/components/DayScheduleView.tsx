@@ -871,10 +871,13 @@ export default function DayScheduleView({
 
   const handleAppointmentClick = async (appointment: Appointment) => {
     try {
+      if (onAppointmentClickProp) {
+        // Parent page handles opening AppointmentDetailView to avoid duplicate stacked modals
+        onAppointmentClickProp(appointment);
+        return;
+      }
       setSelectedAppointment(appointment);
       setIsDetailViewOpen(true);
-      // Call the prop if provided
-      onAppointmentClickProp?.(appointment);
     } catch (error) {
       console.error('Error handling appointment click:', error);
     }
@@ -1807,59 +1810,51 @@ export default function DayScheduleView({
         </Dialog>
       )}
 
-      {/* Appointment Detail View */}
-      {selectedAppointment && (
-        <Dialog open={isDetailViewOpen} onOpenChange={(open) => !open && handleCloseDetailView()}>
-          <DialogContent
-            className="max-w-3xl"
-            onInteractOutside={(e) => e.preventDefault()}
-            onEscapeKeyDown={(e) => e.preventDefault()}
-          >
-            <AppointmentDetailView
-              appointment={{
-                ...(selectedAppointment as any),
-                // IMPORTANT: always prefer _id (real MongoDB ObjectId) over id (may be synthetic composite for multi-service display)
-                _id: (selectedAppointment as any)._id || selectedAppointment.id,
-                id: (selectedAppointment as any)._id || selectedAppointment.id,
-                date: selectedAppointment.date,
-                serviceName: selectedAppointment.serviceName || selectedAppointment.service,
-                clientName: selectedAppointment.clientName,
-                staffName: selectedAppointment.staffName,
-                service: selectedAppointment.service,
-                startTime: selectedAppointment.startTime,
-                endTime: selectedAppointment.endTime,
-                status: selectedAppointment.status,
-                notes: selectedAppointment.notes || '',
-                // Add the critical payment fields that were missing
-                amountPaid: (selectedAppointment as any).amountPaid,
-                amountRemaining: (selectedAppointment as any).amountRemaining,
-                finalAmount: (selectedAppointment as any).finalAmount,
-              }}
-              onClose={handleCloseDetailView}
-              onStatusChange={(status, reason) => {
-                // Always use _id (real ObjectId), not the synthetic composite id
-                const realId = (selectedAppointment as any)._id || selectedAppointment.id;
-                if (onUpdateAppointmentStatus) {
-                  onUpdateAppointmentStatus(realId, status, reason);
-                } else {
-                  handleUpdateStatus(realId, status as any);
-                }
-              }}
-              onCollectPayment={handleCollectPayment}
-              onUpdateAppointment={async (updatedAppointment) => {
-                // Update the selectedAppointment state with the new data
-                setSelectedAppointment(updatedAppointment as Appointment || null);
+      {/* Appointment Detail View (fallback when parent doesn't provide onAppointmentClick) */}
+      {!onAppointmentClickProp && isDetailViewOpen && selectedAppointment && (
+        <AppointmentDetailView
+          appointment={{
+            ...(selectedAppointment as any),
+            // IMPORTANT: always prefer _id (real MongoDB ObjectId) over id (may be synthetic composite for multi-service display)
+            _id: (selectedAppointment as any)._id || selectedAppointment.id,
+            id: (selectedAppointment as any)._id || selectedAppointment.id,
+            date: selectedAppointment.date,
+            serviceName: selectedAppointment.serviceName || selectedAppointment.service,
+            clientName: selectedAppointment.clientName,
+            staffName: selectedAppointment.staffName,
+            service: selectedAppointment.service,
+            startTime: selectedAppointment.startTime,
+            endTime: selectedAppointment.endTime,
+            status: selectedAppointment.status,
+            notes: selectedAppointment.notes || '',
+            // Add the critical payment fields that were missing
+            amountPaid: (selectedAppointment as any).amountPaid,
+            amountRemaining: (selectedAppointment as any).amountRemaining,
+            finalAmount: (selectedAppointment as any).finalAmount,
+          }}
+          onClose={handleCloseDetailView}
+          onStatusChange={(status, reason) => {
+            // Always use _id (real ObjectId), not the synthetic composite id
+            const realId = (selectedAppointment as any)._id || selectedAppointment.id;
+            if (onUpdateAppointmentStatus) {
+              onUpdateAppointmentStatus(realId, status, reason);
+            } else {
+              handleUpdateStatus(realId, status as any);
+            }
+          }}
+          onCollectPayment={handleCollectPayment}
+          onUpdateAppointment={async (updatedAppointment) => {
+            // Update the selectedAppointment state with the new data
+            setSelectedAppointment(updatedAppointment as Appointment || null);
 
-                // If status changed or payment collected, notify parent to refresh
-                if (onUpdateAppointmentStatus && updatedAppointment.status) {
-                  // Always prefer _id for API calls
-                  const realId = (updatedAppointment as any)._id || updatedAppointment.id;
-                  onUpdateAppointmentStatus(realId, updatedAppointment.status);
-                }
-              }}
-            />
-          </DialogContent>
-        </Dialog>
+            // If status changed or payment collected, notify parent to refresh
+            if (onUpdateAppointmentStatus && updatedAppointment.status) {
+              // Always prefer _id for API calls
+              const realId = (updatedAppointment as any)._id || updatedAppointment.id;
+              onUpdateAppointmentStatus(realId, updatedAppointment.status);
+            }
+          }}
+        />
       )}
     </div>
   );

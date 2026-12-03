@@ -483,11 +483,16 @@ export function AppointmentDetailView({
     try {
       // Call the parent component's onStatusChange with the updated appointment data
       if (onRescheduleAppointment) {
+        const nextTotal = data.totalAmount ?? data.finalAmount ?? appointment.totalAmount ?? appointment.finalAmount ?? 0;
+        const alreadyPaid = (liveAppointment as any).amountPaid ?? appointment.payment?.paid ?? 0;
         const updatedAppointment = {
           ...appointment,
           ...data,
           // Ensure date is a Date object
           date: data.date instanceof Date ? data.date : new Date(data.date),
+          // Keep finalAmount and amountRemaining in sync with rescheduled totals
+          finalAmount: nextTotal,
+          amountRemaining: Math.max(0, Number(nextTotal) - Number(alreadyPaid)),
           // Reset status to confirmed on reschedule
           status: 'confirmed',
         };
@@ -592,12 +597,11 @@ export function AppointmentDetailView({
       ? parseFloat((liveAppointment as any).amountPaid)
       : (payment.paid ? parseFloat(payment.paid as any) : 0);
 
-  // Calculate remaining amount - prefer override, then appointment, else compute
+  // Calculate remaining amount - prefer override, otherwise compute from totalAmount - paidAmount
+  // so it always stays in sync with the backend /payments/collect validation
   const remainingAmount = overridePayment?.amountRemaining !== undefined
     ? Number(overridePayment.amountRemaining)
-    : (liveAppointment as any).amountRemaining !== undefined
-      ? parseFloat((liveAppointment as any).amountRemaining)
-      : Math.max(0, totalAmount - paidAmount);
+    : Math.max(0, totalAmount - paidAmount);
 
   const discountAmount = (liveAppointment as any).discountAmount ?? liveAppointment.discount ?? 0;
   const couponCode = (liveAppointment as any).couponCode ?? '';
@@ -1338,7 +1342,11 @@ export function AppointmentDetailView({
   if (isEditing || isRescheduling) {
     return (
       <Dialog open={true} onOpenChange={handleCancelEdit}>
-        <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
+        <DialogContent
+          className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto"
+          onInteractOutside={(e) => e.preventDefault()}
+          onEscapeKeyDown={(e) => e.preventDefault()}
+        >
           <DialogHeader>
             <DialogTitle>
               {isRescheduling ? 'Reschedule Appointment' : 'Edit Appointment'}
