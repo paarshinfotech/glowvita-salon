@@ -1117,12 +1117,13 @@ export default function VendorApprovalPage() {
                         <TableRow key={product._id}>
                           <TableCell className="max-w-[150px]">
                             <div className="flex items-center gap-2">
-                              <Image
+                              <img
                                 src={product.productImages?.[0] || product.productImage || 'https://placehold.co/400x400?text=No+Image'}
                                 alt={product.productName || 'Product'}
-                                width={32}
-                                height={32}
-                                className="rounded-md cursor-pointer object-cover aspect-square bg-muted"
+                                onError={(e) => {
+                                  (e.currentTarget as HTMLImageElement).src = 'https://placehold.co/400x400?text=No+Image';
+                                }}
+                                className="w-8 h-8 rounded-md cursor-pointer object-contain aspect-square bg-muted flex-shrink-0"
                                 onClick={() => handleImageClick(product.productImages?.[0] || product.productImage || 'https://placehold.co/400x400?text=No+Image')}
                               />
                               <span className="font-normal text-xs truncate">{product.productName || 'N/A'}</span>
@@ -1227,12 +1228,13 @@ export default function VendorApprovalPage() {
                         <TableRow key={product._id}>
                           <TableCell className="max-w-[150px]">
                             <div className="flex items-center gap-2">
-                              <Image
+                              <img
                                 src={product.productImages?.[0] || product.productImage || 'https://placehold.co/400x400?text=No+Image'}
                                 alt={product.productName || 'Product'}
-                                width={32}
-                                height={32}
-                                className="rounded-md cursor-pointer object-cover aspect-square bg-muted"
+                                onError={(e) => {
+                                  (e.currentTarget as HTMLImageElement).src = 'https://placehold.co/400x400?text=No+Image';
+                                }}
+                                className="w-8 h-8 rounded-md cursor-pointer object-contain aspect-square bg-muted flex-shrink-0"
                                 onClick={() => handleImageClick(product.productImages?.[0] || product.productImage || 'https://placehold.co/400x400?text=No+Image')}
                               />
                               <span className="font-normal text-xs truncate">{product.productName || 'N/A'}</span>
@@ -2057,13 +2059,17 @@ export default function VendorApprovalPage() {
                   <div className="space-y-8">
                     <div className="flex flex-col md:flex-row gap-8 pb-6 border-b">
                       <div className="mx-auto md:mx-0">
-                        <Card className="overflow-hidden border-none shadow-xl w-fit bg-muted">
-                          <Image
+                        <Card
+                          className="overflow-hidden border border-border/60 shadow-xl w-64 h-64 bg-white dark:bg-muted/20 flex items-center justify-center p-2 cursor-pointer rounded-2xl"
+                          onClick={() => handleImageClick(product.productImages?.[0] || product.productImage || 'https://placehold.co/400x400?text=Product+Image')}
+                        >
+                          <img
                             src={product.productImages?.[0] || product.productImage || 'https://placehold.co/400x400?text=Product+Image'}
                             alt={product.productName || 'Product'}
-                            width={300}
-                            height={300}
-                            className="object-cover rounded-2xl aspect-square"
+                            onError={(e) => {
+                              (e.currentTarget as HTMLImageElement).src = 'https://placehold.co/400x400?text=Product+Image';
+                            }}
+                            className="max-w-full max-h-full w-auto h-auto object-contain rounded-xl"
                           />
                         </Card>
                       </div>
@@ -2126,7 +2132,7 @@ export default function VendorApprovalPage() {
           </DialogHeader>
           {selectedImageUrl && (
             <div className="flex justify-center items-center p-4">
-              <Image src={selectedImageUrl} alt="Preview" width={500} height={500} className="rounded-lg max-h-[70vh] w-auto" />
+              <img src={selectedImageUrl} alt="Preview" className="rounded-lg max-h-[70vh] w-auto object-contain" />
             </div>
           )}
           <DialogFooter>

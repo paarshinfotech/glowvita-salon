@@ -99,7 +99,11 @@ const ProductViewModal = ({
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto scrollbar-hide">
+            <DialogContent
+                className="sm:max-w-4xl max-h-[90vh] overflow-y-auto scrollbar-hide"
+                onInteractOutside={(e) => e.preventDefault()}
+                onEscapeKeyDown={(e) => e.preventDefault()}
+            >
                 <DialogHeader>
                     <DialogTitle className="text-2xl font-bold">Product Details</DialogTitle>
                 </DialogHeader>

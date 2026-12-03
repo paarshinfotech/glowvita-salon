@@ -70,6 +70,11 @@ const ProductFormFields = ({
   const [calculatedFinalPrice, setCalculatedFinalPrice] = useState<number>(0);
   const [gstAmount, setGstAmount] = useState<number>(0);
   const [isManualEntry, setIsManualEntry] = useState<boolean>(false);
+  const [autoFilledMasterImage, setAutoFilledMasterImage] = useState<string | null>(null);
+
+  useEffect(() => {
+    setImagePreviews(formData.productImages || []);
+  }, [formData.productImages]);
 
   // Fetch product masters
   const { data: productMastersData, isLoading: productMastersLoading, error: productMastersError } = useGetCrmProductMastersQuery(undefined);
@@ -124,17 +129,32 @@ const ProductFormFields = ({
     return filtered;
   }, [productMasters, formData.category]);
 
+  // Remove any previously auto-filled product master image while keeping user-uploaded images
+  const clearAutoFilledMasterImage = () => {
+    if (!autoFilledMasterImage) return formData.productImages || [];
+    const filtered = (formData.productImages || []).filter(
+      (img) => img !== autoFilledMasterImage
+    );
+    onFieldChange('productImages', filtered);
+    setImagePreviews(filtered);
+    setAutoFilledMasterImage(null);
+    return filtered;
+  };
+
   // Handle product master selection
   const handleProductMasterChange = (productName: string) => {
     // Allow manual entry by checking if it's a special value
     if (productName === 'manual-entry') {
       setIsManualEntry(true);
       onFieldChange('productName', '');
+      clearAutoFilledMasterImage();
       return; // Don't update matched product, let user type
     }
 
     setIsManualEntry(false);
     onFieldChange('productName', productName);
+
+    const remainingImages = clearAutoFilledMasterImage();
 
     // Find the selected product master and auto-fill fields
     const selectedProductMaster = productMastersForCategory.find(
@@ -157,21 +177,22 @@ const ProductFormFields = ({
       }
       // Auto-fill default image if exists (vendor can upload their own later)
       if (selectedProductMaster.productImage) {
-        const existingImages = formData.productImages || [];
-        // Only set as first image if no images exist yet
-        if (existingImages.length === 0) {
+        // Only set as first image if no user-uploaded images exist
+        if (remainingImages.length === 0) {
           onFieldChange('productImages', [selectedProductMaster.productImage]);
           setImagePreviews([selectedProductMaster.productImage]);
+          setAutoFilledMasterImage(selectedProductMaster.productImage);
         }
       }
     }
   };
 
-  // Handle category change - reset product name when category changes
+  // Handle category change - reset product name and auto-filled image when category changes
   const handleCategoryChange = (categoryName: string) => {
     onFieldChange('category', categoryName);
     onFieldChange('productName', ''); // Reset product name when category changes
     setIsManualEntry(false);
+    clearAutoFilledMasterImage();
   };
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -209,16 +230,16 @@ const ProductFormFields = ({
   return (
     <>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="space-y-2">
+        <div className="space-y-2 min-w-0">
           <Label htmlFor="category" className="text-sm font-medium">Category <span className="text-red-500">*</span></Label>
-          <div className="flex gap-2">
+          <div className="flex gap-2 min-w-0">
             <Select value={formData.category} onValueChange={handleCategoryChange}>
-              <SelectTrigger className="rounded-xl border-border/40">
+              <SelectTrigger className="w-full min-w-0 rounded-xl border-border/40 [&>span]:truncate [&>span]:block">
                 <SelectValue placeholder="Select category" />
               </SelectTrigger>
-              <SelectContent className="max-h-60 overflow-y-auto rounded-xl">
+              <SelectContent className="max-h-60 overflow-y-auto rounded-xl max-w-[var(--radix-select-trigger-width)]">
                 {categories?.map((cat: Category) => (
-                  <SelectItem key={cat._id} value={cat.name}>{cat.name}</SelectItem>
+                  <SelectItem key={cat._id} value={cat.name} className="whitespace-normal break-words">{cat.name}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -226,24 +247,24 @@ const ProductFormFields = ({
               variant="outline"
               size="icon"
               onClick={onAddCategoryClick}
-              className="rounded-xl border-border/40 hover:border-primary/50"
+              className="rounded-xl border-border/40 hover:border-primary/50 flex-shrink-0"
             >
               <Plus className="h-4 w-4" />
             </Button>
           </div>
         </div>
-        <div className="space-y-2">
+        <div className="space-y-2 min-w-0">
           <Label htmlFor="productName" className="text-sm font-medium">Product Name <span className="text-red-500">*</span></Label>
-          <div className="space-y-2">
+          <div className="space-y-2 min-w-0">
             <Select
               value={isManualEntry ? 'manual-entry' : (formData.productName || '')}
               onValueChange={handleProductMasterChange}
               disabled={!formData.category}
             >
-              <SelectTrigger className="rounded-xl border-border/40">
+              <SelectTrigger className="w-full min-w-0 rounded-xl border-border/40 [&>span]:truncate [&>span]:block">
                 <SelectValue placeholder={formData.category ? "Select Product" : "Select Category First"} />
               </SelectTrigger>
-              <SelectContent className="max-h-60 overflow-y-auto rounded-xl">
+              <SelectContent className="max-h-60 overflow-y-auto rounded-xl max-w-[var(--radix-select-trigger-width)]">
                 {productMastersLoading ? (
                   <SelectItem value="loading" disabled>
                     Loading products...
@@ -255,7 +276,7 @@ const ProductFormFields = ({
                 ) : (
                   <>
                     {productMastersForCategory.map((pm: ProductMaster) => (
-                      <SelectItem key={pm._id} value={pm.name}>
+                      <SelectItem key={pm._id} value={pm.name} className="whitespace-normal break-words">
                         {pm.name}
                       </SelectItem>
                     ))}
