@@ -12,6 +12,13 @@ import {
   TableHeader,
   TableRow,
 } from "@repo/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@repo/ui/dialog";
 
 interface Appointment {
   name: string;
@@ -50,6 +57,7 @@ export function UpcomingAppointments({
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [count, setCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [isViewAllOpen, setIsViewAllOpen] = useState(false);
 
   useEffect(() => {
     const fetchUpcomingAppointments = async () => {
@@ -79,8 +87,9 @@ export function UpcomingAppointments({
         if (response.ok) {
           const result = await response.json();
           if (result.success) {
-            setAppointments(result.data);
-            setCount(result.count);
+            const list = Array.isArray(result.data) ? result.data : [];
+            setAppointments(list);
+            setCount(result.count ?? list.length);
           }
         }
       } catch (error) {
@@ -112,7 +121,6 @@ export function UpcomingAppointments({
               <CardTitle>Upcoming Appointments</CardTitle>
               <CardDescription>Loading appointments...</CardDescription>
             </div>
-            <Button variant="outline" size="sm">View All</Button>
           </div>
         </CardHeader>
         <CardContent>
@@ -124,59 +132,82 @@ export function UpcomingAppointments({
     );
   }
 
+  const descriptionText =
+    filterType === 'custom'
+      ? `You have ${count} upcoming appointments from ${formatDateDisplay(startDate)} to ${formatDateDisplay(endDate)}.`
+      : presetPeriod === 'day'
+        ? `You have ${count} upcoming appointments for today.`
+        : presetPeriod === 'month'
+          ? `You have ${count} upcoming appointments for this month.`
+          : presetPeriod === 'year'
+            ? `You have ${count} upcoming appointments for this year.`
+            : `You have ${count} upcoming appointments.`;
+
+  const renderAppointmentsTable = (items: Appointment[]) => (
+    <div className="overflow-x-auto">
+      <Table className="min-w-full">
+        <TableHeader>
+          <TableRow>
+            <TableHead>Client</TableHead>
+            <TableHead>Service</TableHead>
+            <TableHead>Date</TableHead>
+            <TableHead className="text-right">Time</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {items.map((appt, index) => (
+            <TableRow key={index}>
+              <TableCell className="whitespace-nowrap">
+                <div className="font-medium truncate max-w-[100px]">{appt.name}</div>
+              </TableCell>
+              <TableCell className="whitespace-nowrap truncate max-w-[120px]">{appt.service}</TableCell>
+              <TableCell className="whitespace-nowrap">{appt.date}</TableCell>
+              <TableCell className="text-right font-medium whitespace-nowrap">{appt.time}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+
   return (
-    <Card className="h-full">
-      <CardHeader>
-        <div className="flex justify-between items-center">
-          <div>
-            <CardTitle>Upcoming Appointments</CardTitle>
-            <CardDescription>
-              {filterType === 'custom'
-                ? `You have ${count} upcoming appointments from ${formatDateDisplay(startDate)} to ${formatDateDisplay(endDate)}.`
-                : presetPeriod === 'day'
-                  ? `You have ${count} upcoming appointments for today.`
-                  : presetPeriod === 'month'
-                    ? `You have ${count} upcoming appointments for this month.`
-                    : presetPeriod === 'year'
-                      ? `You have ${count} upcoming appointments for this year.`
-                      : `You have ${count} upcoming appointments.`}
-            </CardDescription>
+    <>
+      <Card className="h-full">
+        <CardHeader>
+          <div className="flex justify-between items-center">
+            <div>
+              <CardTitle>Upcoming Appointments</CardTitle>
+              <CardDescription>{descriptionText}</CardDescription>
+            </div>
+            {(appointments.length > 5 || count > 5) && (
+              <Button variant="outline" size="sm" onClick={() => setIsViewAllOpen(true)}>
+                View All
+              </Button>
+            )}
           </div>
-          <Button variant="outline" size="sm">View All</Button>
-        </div>
-      </CardHeader>
-      <CardContent>
-        {appointments.length > 0 ? (
-          <div className="overflow-x-auto">
-            <Table className="min-w-full">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Client</TableHead>
-                  <TableHead>Service</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead className="text-right">Time</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {appointments.slice(0, 5).map((appt, index) => (
-                  <TableRow key={index}>
-                    <TableCell className="whitespace-nowrap">
-                      <div className="font-medium truncate max-w-[100px]">{appt.name}</div>
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap truncate max-w-[120px]">{appt.service}</TableCell>
-                    <TableCell className="whitespace-nowrap">{appt.date}</TableCell>
-                    <TableCell className="text-right font-medium whitespace-nowrap">{appt.time}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+        </CardHeader>
+        <CardContent>
+          {appointments.length > 0 ? (
+            renderAppointmentsTable(appointments.slice(0, 5))
+          ) : (
+            <div className="flex items-center justify-center h-[300px] text-muted-foreground">
+              No upcoming appointments
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Dialog open={isViewAllOpen} onOpenChange={setIsViewAllOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>All Upcoming Appointments</DialogTitle>
+            <DialogDescription>{descriptionText}</DialogDescription>
+          </DialogHeader>
+          <div className="max-h-[60vh] overflow-y-auto">
+            {renderAppointmentsTable(appointments)}
           </div>
-        ) : (
-          <div className="flex items-center justify-center h-[300px] text-muted-foreground">
-            No upcoming appointments
-          </div>
-        )}
-      </CardContent>
-    </Card>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

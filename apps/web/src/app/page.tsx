@@ -36,6 +36,7 @@ import WhereToGo from "@/components/landing/WhereToDo";
 import AllSalons from "@/components/landing/AllSalons";
 import NewlyAddedSalons from "@/components/landing/NewlyAddedSalons";
 import DownloadApp from "@/components/landing/DownloadApp";
+import ChatbotWidget from "@/components/landing/ChatbotWidget";
 
 
 
@@ -78,6 +79,7 @@ export default function HomePage() {
           <Testimonials2 />
           <DownloadApp />
         </Suspense>
+        <ChatbotWidget />
       </main>
     </div>
   );
