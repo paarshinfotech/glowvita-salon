@@ -229,16 +229,21 @@ export function PackageModal({
           /* ======================================================================= */
           <div className="space-y-6 py-4">
             {/* Banner/Hero section */}
-            <div className="relative w-full h-[180px] sm:h-[220px] rounded-xl overflow-hidden shadow-inner border border-muted">
-              <Image
+            <div className="relative w-full h-[300px] sm:h-[380px] rounded-xl overflow-hidden shadow-inner border border-muted bg-muted/30">
+              <img
+                src={formData.image || '/images/wedding package placeholder.png'}
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-45"
+              />
+              <img
                 src={formData.image || '/images/wedding package placeholder.png'}
                 alt={formData.name || "Wedding package preview"}
-                fill
-                className="object-cover"
+                className="relative z-0 w-full h-full object-contain"
               />
-              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-4 sm:p-5 flex flex-col justify-end">
-                <span className="text-white text-xs font-semibold tracking-wider uppercase bg-primary/80 px-2 py-0.5 rounded-full w-fit mb-1">Wedding Collection</span>
-                <h3 className="text-white text-lg sm:text-2xl font-bold">{formData.name || "Unnamed Package"}</h3>
+              <div className="absolute bottom-0 left-0 right-0 z-10 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-4 sm:p-5 flex flex-col justify-end">
+                <span className="text-white text-xs font-semibold tracking-wider uppercase bg-primary/85 px-2.5 py-0.5 rounded-full w-fit mb-1.5">Wedding Collection</span>
+                <h3 className="text-white text-lg sm:text-2xl font-bold drop-shadow-sm">{formData.name || "Unnamed Package"}</h3>
               </div>
             </div>
 
@@ -468,12 +473,11 @@ export function PackageModal({
                   <div className="space-y-1.5">
                     <Label className="text-xs font-bold text-foreground">Cover Image</Label>
                     {formData.image ? (
-                      <div className="relative w-full h-[140px] rounded-lg overflow-hidden border border-muted">
-                        <Image
+                      <div className="relative w-full min-h-[180px] max-h-[240px] rounded-xl border border-muted bg-muted/20 flex items-center justify-center p-3 overflow-hidden">
+                        <img
                           src={formData.image}
                           alt="Package preview"
-                          fill
-                          className="object-cover"
+                          className="max-h-[210px] w-auto max-w-full object-contain rounded-lg shadow-sm"
                         />
                         <Button
                           type="button"

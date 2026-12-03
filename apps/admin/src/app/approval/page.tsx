@@ -136,6 +136,7 @@ type WeddingPackage = {
   discountedPrice: number | null;
   status: "pending" | "approved" | "disapproved";
   description: string;
+  image?: string | null;
   services?: { serviceName: string; quantity: number }[];
   inclusions?: string; // Some data might use this
   createdAt?: string;
@@ -1013,12 +1014,12 @@ export default function VendorApprovalPage() {
                           <TableCell className="max-w-[150px]">
                             <div className="flex items-center gap-2">
                               <Image
-                                src="/images/wedding%20package%20placeholder.png"
+                                src={pkg.image || "/images/wedding%20package%20placeholder.png"}
                                 alt={pkg.name || 'Wedding Package'}
                                 width={32}
                                 height={32}
-                                className="rounded-md cursor-pointer object-cover aspect-square bg-muted"
-                                onClick={() => handleImageClick("/images/wedding%20package%20placeholder.png")}
+                                className="rounded-md cursor-pointer object-contain aspect-square bg-muted"
+                                onClick={() => handleImageClick(pkg.image || "/images/wedding%20package%20placeholder.png")}
                               />
                               <span className="font-normal text-xs truncate max-w-[120px]">{pkg.name || 'N/A'}</span>
                             </div>
@@ -1980,13 +1981,14 @@ export default function VendorApprovalPage() {
                   <div className="space-y-6">
                     <div className="flex flex-col md:flex-row gap-8 pb-6 border-b">
                       <div className="mx-auto md:mx-0">
-                        <Card className="overflow-hidden border-none shadow-xl w-fit bg-muted cursor-pointer" onClick={() => handleImageClick("/images/wedding%20package%20placeholder.png")}>
-                          <Image
-                            src="/images/wedding%20package%20placeholder.png"
+                        <Card
+                          className="overflow-hidden border border-border/60 shadow-md w-44 h-44 bg-white dark:bg-muted/20 flex items-center justify-center p-2 cursor-pointer rounded-2xl"
+                          onClick={() => handleImageClick(pkg.image || "/images/wedding%20package%20placeholder.png")}
+                        >
+                          <img
+                            src={pkg.image || "/images/wedding%20package%20placeholder.png"}
                             alt={pkg.name || 'Wedding Package'}
-                            width={150}
-                            height={150}
-                            className="object-cover rounded-2xl aspect-square"
+                            className="max-w-full max-h-full w-auto h-auto object-contain rounded-xl"
                           />
                         </Card>
                       </div>
@@ -2002,7 +2004,9 @@ export default function VendorApprovalPage() {
                           <div className="space-y-1">
                             <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Pricing</p>
                             <div className="flex items-center gap-3">
-                              <span className="text-lg font-bold text-primary">₹{pkg.discountedPrice?.toFixed(2)}</span>
+                              <span className="text-lg font-bold text-primary">
+                                ₹{(pkg.discountedPrice && pkg.discountedPrice < pkg.totalPrice ? pkg.discountedPrice : pkg.totalPrice)?.toFixed(2) || 'N/A'}
+                              </span>
                               {pkg.discountedPrice && pkg.discountedPrice < pkg.totalPrice && (
                                 <span className="text-sm text-muted-foreground line-through opacity-50 font-normal">₹{pkg.totalPrice?.toFixed(2)}</span>
                               )}

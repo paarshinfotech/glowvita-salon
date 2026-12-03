@@ -40,6 +40,7 @@ export const GET = authMiddlewareAdmin(async (req) => {
                     totalPrice: 1,
                     discountedPrice: 1,
                     description: 1,
+                    image: 1,
                     services: 1,
                     status: 1,
                     vendorName: "$vendorDetails.businessName",
