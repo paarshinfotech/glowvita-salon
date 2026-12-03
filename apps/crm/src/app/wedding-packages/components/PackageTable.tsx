@@ -91,7 +91,7 @@ export function PackageTable({
                           alt={pkg.name}
                           width={40}
                           height={40}
-                          className="h-10 w-10 rounded-md object-cover"
+                          className="h-10 w-10 rounded-md object-fill"
                         />
                       ) : (
                         <Image
@@ -99,7 +99,7 @@ export function PackageTable({
                           alt={pkg.name}
                           width={40}
                           height={40}
-                          className="h-10 w-10 rounded-md object-cover"
+                          className="h-10 w-10 rounded-md object-fill"
                         />
                       )}
                       <span className="font-medium">{pkg.name}</span>
