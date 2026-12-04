@@ -21,6 +21,8 @@ import {
   Gift,
   Instagram,
   Linkedin,
+  Facebook,
+  Youtube,
   Sparkles,
 } from "lucide-react";
 import { NEXT_PUBLIC_CRM_URL } from "@repo/config/config";
@@ -203,38 +205,60 @@ export function MarketingHeader({
       >
         {/* Top Utility Bar */}
         <div className="bg-[#422A3C] text-white text-xs sm:text-sm border-b border-white/10">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex items-center justify-between gap-4">
-            {/* Left: Tagline */}
-            <p className="hidden sm:flex items-center gap-2 text-white/95 font-medium truncate">
-              <Sparkles className="h-4 w-4 text-amber-300 flex-shrink-0" />
-              <span>Glowvita - Har Look Ka Perfect Address</span>
-            </p>
-            <p className="sm:hidden flex items-center gap-1.5 text-white/95 font-medium truncate text-xs">
-              <Sparkles className="h-3.5 w-3.5 text-amber-300 flex-shrink-0" />
-              <span>Glowvita - Har Look Ka Perfect Address</span>
-            </p>
+          <style>{`
+            @keyframes glowvitaGlowPulse {
+              0%, 100% {
+                text-shadow: 0 0 8px rgba(255, 255, 255, 0.18);
+              }
+              50% {
+                text-shadow: 0 0 18px rgba(255, 255, 255, 0.45);
+              }
+            }
+            .glowvita-tagline-glow {
+              animation: glowvitaGlowPulse 3s ease-in-out infinite;
+            }
+          `}</style>
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex items-center justify-between gap-3 sm:gap-4">
+            {/* Left: Highlighted Tagline */}
+            <div className="flex items-center gap-2 min-w-0">
+              <Sparkles className="h-4 w-4 flex-shrink-0 animate-pulse text-white" />
+              <p
+                className="truncate text-sm sm:text-base font-bold italic glowvita-tagline-glow text-white"
+                style={{
+                  fontFamily: "'Playfair Display', serif",
+                  letterSpacing: "0.05em",
+                  wordSpacing: "0.14em",
+                }}
+              >
+                GlowVita - Har Look Ka Perfect Address
+              </p>
+            </div>
 
             {/* Right: For Business + Social Icons */}
-            <div className="flex items-center gap-3.5 sm:gap-4 flex-shrink-0 ml-auto">
+            <div className="flex items-center gap-3 sm:gap-4 flex-shrink-0 ml-auto">
               <a
                 href={`${NEXT_PUBLIC_CRM_URL || "https://partners.glowvitasalon.com"}/login`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm px-3.5 py-1 rounded-full transition-colors whitespace-nowrap"
+                className="group inline-flex items-center gap-1.5 text-white font-semibold text-xs sm:text-sm px-3.5 sm:px-4 py-1 sm:py-1.5 rounded-full shadow-sm transition-transform duration-200 hover:scale-[1.03] whitespace-nowrap"
+                style={{
+                  backgroundColor: "#BA7894",
+                  fontFamily: "'Playfair Display', serif",
+                }}
               >
                 <span>For Business</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
               </a>
 
               <span className="h-4 w-px bg-white/25" aria-hidden="true" />
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
                 <a
                   href="https://www.instagram.com/glowvitasalon?igsh=MXNneTdjMHo4dzNwdA=="
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="GlowVita Salon on Instagram"
-                  className="text-white/85 hover:text-white transition-colors"
+                  className="w-8 h-8 rounded-full bg-white/10 hover:bg-white text-white/90 hover:text-[#C13584] flex items-center justify-center transition-all duration-200"
                 >
                   <Instagram className="h-4 w-4" />
                 </a>
@@ -243,9 +267,27 @@ export function MarketingHeader({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="GlowVita Salon on LinkedIn"
-                  className="text-white/85 hover:text-white transition-colors"
+                  className="w-8 h-8 rounded-full bg-white/10 hover:bg-white text-white/90 hover:text-[#0A66C2] flex items-center justify-center transition-all duration-200"
                 >
                   <Linkedin className="h-4 w-4" />
+                </a>
+                <a
+                  href="https://www.facebook.com/glowvitasalon"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GlowVita Salon on Facebook"
+                  className="w-8 h-8 rounded-full bg-white/10 hover:bg-white text-white/90 hover:text-[#1877F2] flex items-center justify-center transition-all duration-200"
+                >
+                  <Facebook className="h-4 w-4" />
+                </a>
+                <a
+                  href="https://www.youtube.com/@glowvitasalon"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GlowVita Salon on YouTube"
+                  className="w-8 h-8 rounded-full bg-white/10 hover:bg-white text-white/90 hover:text-[#FF0000] flex items-center justify-center transition-all duration-200"
+                >
+                  <Youtube className="h-4 w-4" />
                 </a>
               </div>
             </div>
