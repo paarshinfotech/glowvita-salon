@@ -221,6 +221,13 @@ export default function PlatformMarketingPage() {
         .map((item: any) => item.name)
         .filter(Boolean)
     : [];
+
+  const smsTemplateTypes = Array.isArray(superData)
+    ? superData
+        .filter((item: any) => item.type === 'smsType')
+        .map((item: any) => item.name)
+        .filter(Boolean)
+    : [];
   
   // Ensure socialMediaTemplates is always an array
   const socialMediaTemplates = Array.isArray(socialMediaTemplatesResponse?.data) 
@@ -1493,6 +1500,7 @@ export default function PlatformMarketingPage() {
         onClose={() => setIsTemplateFormOpen(false)}
         templateData={selectedTemplate || {}}
         isEditMode={isEditTemplateMode}
+        templateTypeOptions={smsTemplateTypes}
         onSubmit={handleTemplateSubmit}
       />
       

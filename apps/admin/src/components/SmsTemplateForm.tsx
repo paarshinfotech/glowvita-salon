@@ -36,10 +36,11 @@ interface SmsTemplateFormProps {
   onClose: () => void;
   templateData?: Partial<SmsTemplate>;
   isEditMode?: boolean;
+  templateTypeOptions?: string[];
   onSubmit: (data: SmsTemplate) => Promise<void>;
 }
 
-const templateTypes = [
+const defaultTemplateTypes = [
   { value: 'Promotional', label: 'Promotional' },
   { value: 'Transactional', label: 'Transactional' },
   { value: 'Service', label: 'Service' },
@@ -47,10 +48,10 @@ const templateTypes = [
   { value: 'Other', label: 'Other' },
 ];
 
-const getDefaultFormData = (): SmsTemplate => ({
+const getDefaultFormData = (defaultType = 'Promotional'): SmsTemplate => ({
   name: '',
   content: '',
-  type: 'Promotional',
+  type: defaultType,
   status: 'Active',
   variables: [],
   price: 0,
@@ -63,9 +64,16 @@ export function SmsTemplateForm({
   onClose, 
   templateData = {}, 
   isEditMode = false,
+  templateTypeOptions,
   onSubmit 
 }: SmsTemplateFormProps) {
-  const [formData, setFormData] = useState<SmsTemplate>(getDefaultFormData());
+  const dynamicTypes =
+    templateTypeOptions && templateTypeOptions.length > 0
+      ? templateTypeOptions.map((name) => ({ value: name, label: name }))
+      : defaultTemplateTypes;
+
+  const defaultType = dynamicTypes[0]?.value || 'Promotional';
+  const [formData, setFormData] = useState<SmsTemplate>(() => getDefaultFormData(defaultType));
   
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeTab, setActiveTab] = useState('details');
@@ -75,21 +83,21 @@ export function SmsTemplateForm({
     if (isOpen) {
       const initialData = templateData && Object.keys(templateData).length > 0 
         ? {
-            ...getDefaultFormData(),
+            ...getDefaultFormData(defaultType),
             ...templateData,
             id: (templateData.id || templateData._id || ''),
             _id: (templateData._id || templateData.id || '')
           }
-        : getDefaultFormData();
+        : getDefaultFormData(defaultType);
       
       setFormData(initialData);
       updatePreview(initialData.content || '');
     } else {
       // Reset form when closing
-      setFormData(getDefaultFormData());
+      setFormData(getDefaultFormData(defaultType));
       setPreviewContent('');
     }
-  }, [isOpen, templateData]);
+  }, [isOpen, templateData, defaultType]);
 
   const handleChange = (field: keyof SmsTemplate, value: string | number) => {
     const newData = {
@@ -204,8 +212,14 @@ export function SmsTemplateForm({
                             <SelectTrigger>
                               <SelectValue placeholder="Select type" />
                             </SelectTrigger>
-                            <SelectContent>
-                              {templateTypes.map((type) => (
+                            <SelectContent className="max-h-60 overflow-y-auto">
+                              {formData.type &&
+                                !dynamicTypes.some((t) => t.value === formData.type) && (
+                                  <SelectItem value={formData.type}>
+                                    {formData.type}
+                                  </SelectItem>
+                                )}
+                              {dynamicTypes.map((type) => (
                                 <SelectItem key={type.value} value={type.value}>
                                   {type.label}
                                 </SelectItem>
