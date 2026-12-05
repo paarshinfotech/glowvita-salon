@@ -85,23 +85,23 @@ const ProductQuestionsTable = ({
               <TableBody>
                 {filteredQuestions.map((question: ProductQuestion) => (
                   <TableRow key={question._id}>
-                    <TableCell>
-                      <div className="flex items-center gap-3">
+                    <TableCell className="max-w-[240px]">
+                      <div className="flex items-center gap-3 min-w-0">
                         {question.productId?.productImages?.[0] ? (
                           <Image
                             src={question.productId.productImages[0]}
                             alt={question.productId.productName}
                             width={40}
                             height={40}
-                            className="rounded object-cover"
+                            className="w-10 h-10 rounded object-cover flex-shrink-0"
                           />
                         ) : (
-                          <div className="w-10 h-10 bg-muted rounded flex items-center justify-center">
+                          <div className="w-10 h-10 bg-muted rounded flex items-center justify-center flex-shrink-0">
                             <Package className="h-5 w-5 text-muted-foreground" />
                           </div>
                         )}
-                        <div className="min-w-0">
-                          <p className="font-medium text-sm truncate">
+                        <div className="min-w-0 flex-1">
+                          <p className="font-medium text-sm truncate" title={question.productId?.productName}>
                             {question.productId?.productName || 'Product'}
                           </p>
                           <p className="text-xs text-muted-foreground">
@@ -110,14 +110,14 @@ const ProductQuestionsTable = ({
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="whitespace-nowrap">
                       <div>
                         <p className="font-medium text-sm">{question.userName}</p>
                         <p className="text-xs text-muted-foreground">{question.userEmail}</p>
                       </div>
                     </TableCell>
                     <TableCell>
-                      <div className="max-w-md">
+                      <div className="max-w-md min-w-[200px]">
                         <p className="text-sm line-clamp-2">{question.question}</p>
                         {question.isAnswered && question.answer && (
                           <p className="text-xs text-muted-foreground mt-1 line-clamp-1">
@@ -126,7 +126,7 @@ const ProductQuestionsTable = ({
                         )}
                       </div>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="whitespace-nowrap">
                       <p className="text-sm">
                         {format(new Date(question.createdAt), 'MMM dd, yyyy')}
                       </p>

@@ -107,9 +107,16 @@ export const GET = authMiddlewareCrm(async (req) => {
       const day = getDayKey(appt.date);
       if (!dailyData[day]) dailyData[day] = createEmptyDay(day);
       
-      dailyData[day].totalServiceAmount += appt.finalAmount || 0;
-      dailyData[day].totalPlatformFees += appt.platformFee || 0;
-      dailyData[day].totalServiceTax += appt.serviceTax || 0;
+      const platformFee = appt.platformFee || 0;
+      const serviceTax = appt.serviceTax || 0;
+      // finalAmount includes service amount + serviceTax + platformFee, so subtract tax & fee to get only the service amount
+      const baseServiceAmount = appt.finalAmount != null
+        ? Math.max(0, appt.finalAmount - serviceTax - platformFee)
+        : (appt.amount || 0);
+
+      dailyData[day].totalServiceAmount += baseServiceAmount;
+      dailyData[day].totalPlatformFees += platformFee;
+      dailyData[day].totalServiceTax += serviceTax;
     });
 
     // Process Product Orders

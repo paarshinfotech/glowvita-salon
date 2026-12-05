@@ -164,7 +164,11 @@ const AddItemModal = ({ isOpen, onClose, onItemCreated, itemType, categoryId }: 
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md max-h-[90vh] flex flex-col">
+      <DialogContent
+        className="sm:max-w-md max-h-[90vh] flex flex-col"
+        onInteractOutside={(e) => e.preventDefault()}
+        onEscapeKeyDown={(e) => e.preventDefault()}
+      >
         <DialogHeader className="sticky top-0 bg-background z-10 pb-4">
           <DialogTitle className="text-lg font-semibold">
             Create New {itemType}
