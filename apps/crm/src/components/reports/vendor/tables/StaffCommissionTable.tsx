@@ -28,6 +28,7 @@ interface Transaction {
 
 interface StaffCommissionData {
     staffName: string;
+    vendorName?: string;
     commissionRate: string;
     totalCommissionEarned: number;
     totalPaidOut: number;
@@ -310,7 +311,14 @@ export const StaffCommissionTable = ({ startDate, endDate, staff, onFiltersChang
                 <Dialog open={isHistoryModalOpen} onOpenChange={setIsHistoryModalOpen}>
                     <DialogContent className="max-w-7xl w-full max-h-[90vh] flex flex-col">
                         <DialogHeader>
-                            <DialogTitle>Commission History - {activeStaffData.staffName}</DialogTitle>
+                            <DialogTitle className="flex flex-wrap items-center gap-2">
+                                <span>Commission History - {activeStaffData.staffName}</span>
+                                {activeStaffData.vendorName && (
+                                    <Badge variant="secondary" className="font-medium text-xs">
+                                        Vendor: {activeStaffData.vendorName}
+                                    </Badge>
+                                )}
+                            </DialogTitle>
                             <DialogDescription>
                                 Detailed breakdown of earned commissions and payouts.
                             </DialogDescription>

@@ -1571,7 +1571,6 @@ export default function DropdownManagementPage() {
         { key: 'smsType', title: 'SMS Template Types', description: 'Manage types for SMS templates.', tab: 'marketing' },
         { key: 'socialPlatform', title: 'Social Media Platforms', description: 'Manage platforms for social posts.', tab: 'marketing' },
         { key: 'socialMediaTemplateType', title: 'Social Media Template Types', description: 'Manage categories for social media templates.', tab: 'marketing' },
-        { key: 'supplier', title: 'Supplier Types', description: 'Manage types of suppliers.', tab: 'suppliers' }, // Changed from 'supplierType' to 'supplier'
     ];
 
     return (
@@ -1584,7 +1583,6 @@ export default function DropdownManagementPage() {
                     <TabsTrigger value="doctors" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-2 pb-2">Doctors</TabsTrigger>
                     <TabsTrigger value="marketing" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-2 pb-2">Marketing</TabsTrigger>
                     <TabsTrigger value="products" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-2 pb-2">Products</TabsTrigger>
-                    <TabsTrigger value="suppliers" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-2 pb-2">Suppliers</TabsTrigger>
                 </TabsList>
                 <TabsContent value="general">
                     <div className="space-y-8">
@@ -1639,21 +1637,6 @@ export default function DropdownManagementPage() {
                     <div className="space-y-8">
                         <ProductCategoryManager />
                         <ProductMasterManager />
-                    </div>
-                </TabsContent>
-                <TabsContent value="suppliers">
-                    <div className="space-y-8">
-                        {dropdownTypes.filter((d: any) => d.tab === 'suppliers').map((d: any) => (
-                            <DropdownManager
-                                key={d.key}
-                                listTitle={d.title}
-                                listDescription={d.description}
-                                items={[...data.filter((item: DropdownItem) => item.type === d.key)].reverse()}
-                                type={d.key}
-                                onUpdate={handleUpdate}
-                                isLoading={isLoading}
-                            />
-                        ))}
                     </div>
                 </TabsContent>
             </Tabs>
