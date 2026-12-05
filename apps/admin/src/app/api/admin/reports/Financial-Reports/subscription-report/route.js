@@ -210,11 +210,65 @@ export const GET = authMiddlewareAdmin(async (req) => {
       : [];
 
     // Combine all unique vendor records
-    const allSubscriptions = [
+    let allSubscriptions = [
       ...vendorSubscriptions,
       ...supplierSubscriptions,
       ...doctorSubscriptions
     ];
+
+    // Apply query filters (date range, city, businessName, planStatus)
+    const hasDateRange = Boolean((startDateParam && endDateParam) || (filterType && filterValue));
+    let filterStartDate = null;
+    let filterEndDate = null;
+    if (hasDateRange) {
+      if (startDateParam && endDateParam) {
+        filterStartDate = new Date(startDateParam);
+        filterStartDate.setHours(0, 0, 0, 0);
+        filterEndDate = new Date(endDateParam);
+        filterEndDate.setHours(23, 59, 59, 999);
+      } else if (dateFilter?.createdAt) {
+        filterStartDate = dateFilter.createdAt.$gte;
+        filterEndDate = dateFilter.createdAt.$lte;
+      }
+    }
+
+    if (filterStartDate && filterEndDate && !isNaN(filterStartDate.getTime()) && !isNaN(filterEndDate.getTime())) {
+      const inRange = (d) => {
+        if (!d) return false;
+        const dt = new Date(d);
+        return !isNaN(dt.getTime()) && dt >= filterStartDate && dt <= filterEndDate;
+      };
+      allSubscriptions = allSubscriptions.filter((sub) => {
+        if (inRange(sub.purchaseDate || sub.startDate)) return true;
+        return Array.isArray(sub.rawSubscription?.history) &&
+          sub.rawSubscription.history.some((h) => inRange(h.purchaseDate || h.startDate));
+      });
+    }
+
+    if (city && city !== 'all') {
+      const targetCity = city.trim().toLowerCase();
+      allSubscriptions = allSubscriptions.filter(
+        (sub) => (sub.city || '').trim().toLowerCase() === targetCity
+      );
+    }
+
+    if (businessName && businessName !== 'all') {
+      const targetName = businessName.trim().toLowerCase();
+      allSubscriptions = allSubscriptions.filter(
+        (sub) => (sub.vendor || '').trim().toLowerCase() === targetName
+      );
+    }
+
+    if (planStatus && planStatus !== 'all') {
+      const targetStatus = planStatus.trim().toLowerCase();
+      allSubscriptions = allSubscriptions.filter((sub) => {
+        if ((sub.planStatus || '').trim().toLowerCase() === targetStatus) return true;
+        return Array.isArray(sub.rawSubscription?.history) &&
+          sub.rawSubscription.history.some(
+            (h) => getDerivedStatus(h.status, h.endDate).toLowerCase() === targetStatus
+          );
+      });
+    }
 
     // Sort by purchase date (newest first)
     allSubscriptions.sort((a, b) => new Date(b.purchaseDate) - new Date(a.purchaseDate));

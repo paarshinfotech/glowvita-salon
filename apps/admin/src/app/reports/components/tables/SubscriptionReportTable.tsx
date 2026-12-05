@@ -199,9 +199,10 @@ export const SubscriptionReportTable = () => {
       // Add history items
       if (sub.rawSubscription && sub.rawSubscription.history) {
         sub.rawSubscription.history.forEach((hItem: any) => {
-          const hPlanId = typeof hItem.plan === 'object' ? (hItem.plan?.$oid || hItem.plan?._id) : hItem.plan;
-          const hPlanName = typeof hItem.plan === 'object' ? hItem.plan?.name : undefined;
-          const hPlan = allPlans.find(p => p._id === hPlanId || p.name === hPlanName);
+          const hPlanObj = typeof hItem.plan === 'object' && hItem.plan !== null ? hItem.plan : null;
+          const hPlanId = hPlanObj ? (hPlanObj.$oid || hPlanObj._id) : hItem.plan;
+          const hPlanName = hPlanObj?.name;
+          const hPlan = allPlans.find(p => p._id === hPlanId || p.name === hPlanName) || hPlanObj;
           const hPrice = (hPlan?.discountedPrice && hPlan.discountedPrice > 0) ? hPlan.discountedPrice : (hPlan?.price || 0);
 
           flattened.push({
@@ -218,13 +219,21 @@ export const SubscriptionReportTable = () => {
     });
 
     // Deduplicate exact matches (current sub is often duplicated in history)
-    const uniqueFlattened = flattened.filter((entry, index, self) =>
-      index === self.findIndex((t) => (
-        t.vendor === entry.vendor &&
-        t.startDate === entry.startDate &&
-        t.endDate === entry.endDate
-      ))
-    );
+    const uniqueFlattened = flattened.filter((entry, index, self) => {
+      const entryVendorKey = String((entry as any).vendorId || entry.vendor);
+      const entryStart = entry.startDate ? new Date(entry.startDate).getTime() : null;
+      const entryEnd = entry.endDate ? new Date(entry.endDate).getTime() : null;
+      return index === self.findIndex((t) => {
+        const tVendorKey = String((t as any).vendorId || t.vendor);
+        if (tVendorKey !== entryVendorKey) return false;
+        const tStart = t.startDate ? new Date(t.startDate).getTime() : null;
+        const tEnd = t.endDate ? new Date(t.endDate).getTime() : null;
+        if (!entryStart || !entryEnd || !tStart || !tEnd) {
+          return t.startDate === entry.startDate && t.endDate === entry.endDate;
+        }
+        return tStart === entryStart && tEnd === entryEnd;
+      });
+    });
 
     // Sort by purchase date descending
     return uniqueFlattened.sort((a, b) => new Date(b.purchaseDate).getTime() - new Date(a.purchaseDate).getTime());
@@ -239,17 +248,34 @@ export const SubscriptionReportTable = () => {
     const map = new Map<string, number>();
     allHistoryData.forEach((sub) => {
       if ((sub.price || 0) > 0) {
-        map.set(sub.vendor, (map.get(sub.vendor) || 0) + sub.price);
+        const key = String((sub as any).vendorId || sub.vendor);
+        map.set(key, (map.get(key) || 0) + sub.price);
       }
     });
     return map;
   }, [allHistoryData]);
 
-  // Filter data based on Tab and search term
+  // Filter data based on Tab, active modal filters, and search term
   const filteredData = useMemo((): SubscriptionData[] => {
     let baseData = activeTab === "active"
       ? uniqueSubscriptionData.filter(s => s.planStatus === 'Active')
-      : allHistoryData; // Show all history instead of just current unique rows
+      : allHistoryData;
+
+    if (filters.planStatus && filters.planStatus !== 'all') {
+      const targetStatus = filters.planStatus.toLowerCase();
+      baseData = baseData.filter((s) => (s.planStatus || '').toLowerCase() === targetStatus);
+    }
+
+    if (filters.startDate && filters.endDate) {
+      const start = new Date(filters.startDate);
+      start.setHours(0, 0, 0, 0);
+      const end = new Date(filters.endDate);
+      end.setHours(23, 59, 59, 999);
+      baseData = baseData.filter((s) => {
+        const d = new Date(s.purchaseDate || s.startDate);
+        return !isNaN(d.getTime()) && d >= start && d <= end;
+      });
+    }
 
     if (!searchTerm) return baseData;
 
@@ -258,7 +284,7 @@ export const SubscriptionReportTable = () => {
         value?.toString().toLowerCase().includes(searchTerm.toLowerCase())
       )
     );
-  }, [uniqueSubscriptionData, allHistoryData, searchTerm, activeTab]);
+  }, [uniqueSubscriptionData, allHistoryData, filters, searchTerm, activeTab]);
 
   // Pagination logic
   const totalItems = filteredData.length;
@@ -427,6 +453,19 @@ export const SubscriptionReportTable = () => {
     );
   }
 
+  const hasActiveFilters = Boolean(
+    searchTerm.trim() ||
+    Object.values(filters).some(
+      (v) => v !== undefined && v !== null && v !== '' && v !== 'all'
+    )
+  );
+
+  const handleClearFilters = () => {
+    setFilters({});
+    setSearchTerm('');
+    setCurrentPage(1);
+  };
+
   // Show table structure even when there's no data
   if (subscriptionData.length === 0) {
     return (
@@ -571,7 +610,18 @@ export const SubscriptionReportTable = () => {
             <TableBody>
               <TableRow>
                 <TableCell colSpan={12} className="text-center text-muted-foreground py-8">
-                  No subscription report data available.
+                  <div className="flex flex-col items-center justify-center gap-2">
+                    <p>
+                      {hasActiveFilters
+                        ? 'No subscription data found matching your applied filters or search.'
+                        : 'No subscription report data available.'}
+                    </p>
+                    {hasActiveFilters && (
+                      <Button variant="outline" size="sm" onClick={handleClearFilters}>
+                        Clear Filters
+                      </Button>
+                    )}
+                  </div>
                 </TableCell>
               </TableRow>
             </TableBody>
@@ -746,7 +796,25 @@ export const SubscriptionReportTable = () => {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {paginatedData.map((subscription: SubscriptionData, index: number) => (
+            {paginatedData.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={12} className="text-center text-muted-foreground py-8">
+                  <div className="flex flex-col items-center justify-center gap-2">
+                    <p>
+                      {hasActiveFilters
+                        ? 'No subscription data found matching your applied filters or search.'
+                        : 'No subscription report data available.'}
+                    </p>
+                    {hasActiveFilters && (
+                      <Button variant="outline" size="sm" onClick={handleClearFilters}>
+                        Clear Filters
+                      </Button>
+                    )}
+                  </div>
+                </TableCell>
+              </TableRow>
+            ) : (
+              paginatedData.map((subscription: SubscriptionData, index: number) => (
               <TableRow key={startIndex + index}>
                 <TableCell>{new Date(subscription.purchaseDate).toLocaleDateString()}</TableCell>
                 <TableCell className="font-medium">{subscription.vendor}</TableCell>
@@ -756,7 +824,7 @@ export const SubscriptionReportTable = () => {
                 <TableCell>{new Date(subscription.startDate).toLocaleDateString()}</TableCell>
                 <TableCell>{new Date(subscription.endDate).toLocaleDateString()}</TableCell>
                 <TableCell>₹{subscription.price.toFixed(2)}</TableCell>
-                <TableCell>₹{(vendorRevenueMap.get(subscription.vendor) || 0).toFixed(2)}</TableCell>
+                <TableCell>₹{(vendorRevenueMap.get(String((subscription as any).vendorId || subscription.vendor)) || 0).toFixed(2)}</TableCell>
                 <TableCell>
                   <span className={`px-2 py-1 rounded-full text-xs font-medium ${subscription.planStatus === 'Active'
                     ? 'bg-green-100 text-green-800'
@@ -782,13 +850,20 @@ export const SubscriptionReportTable = () => {
                   </Button>
                 </TableCell>
               </TableRow>
-            ))}
+            ))
+            )}
             {/* Current Page Total Price Row */}
             {paginatedData.length > 0 && (
               <TableRow className="bg-muted font-semibold">
                 <TableCell colSpan={7}>TOTAL</TableCell>
                 <TableCell>₹{paginatedData.reduce((sum: number, item: SubscriptionData) => sum + (item.price || 0), 0).toFixed(2)}</TableCell>
-                <TableCell></TableCell>
+                <TableCell>
+                  ₹{Array.from(
+                    new Set(paginatedData.map((item: SubscriptionData) => String((item as any).vendorId || item.vendor)))
+                  )
+                    .reduce((sum, key) => sum + (vendorRevenueMap.get(key) || 0), 0)
+                    .toFixed(2)}
+                </TableCell>
                 <TableCell colSpan={3}></TableCell>
               </TableRow>
             )}
