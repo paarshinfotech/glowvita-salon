@@ -2,6 +2,7 @@
 import { NextResponse } from 'next/server';
 import StaffModel from '@repo/lib/models/Vendor/Staff.model';
 import StaffTransactionsModel from '@repo/lib/models/Vendor/StaffTransaction.model';
+import VendorModel from '@repo/lib/models/Vendor/Vendor.model';
 import _db from '@repo/lib/db';
 import { authMiddlewareCrm } from '@/middlewareCrm';
 import mongoose from 'mongoose';
@@ -80,7 +81,17 @@ export const GET = authMiddlewareCrm(async (req) => {
             staffQuery._id = staffId;
         }
 
-        const allStaff = await StaffModel.find(staffQuery).select('fullName commissionRate accumulatedEarnings totalPaidOut netBalance commissionCount lastTransactionDate _id').lean();
+        const [allStaff, vendorDoc] = await Promise.all([
+            StaffModel.find(staffQuery).select('fullName commissionRate accumulatedEarnings totalPaidOut netBalance commissionCount lastTransactionDate _id').lean(),
+            VendorModel.findById(vendorObjectId).select('businessName shopName name firstName lastName').lean(),
+        ]);
+
+        const vendorName =
+            vendorDoc?.businessName ||
+            vendorDoc?.shopName ||
+            vendorDoc?.name ||
+            [vendorDoc?.firstName, vendorDoc?.lastName].filter(Boolean).join(' ') ||
+            '';
 
         // 3. Aggregate transactions with Appointment Lookup
         // Note: We use the transactionMatch built above.
@@ -223,6 +234,7 @@ export const GET = authMiddlewareCrm(async (req) => {
             return {
                 staffId: staff._id,
                 staffName: staff.fullName,
+                vendorName,
                 commissionRate: staff.commissionRate ? `${staff.commissionRate}%` : '0%',
                 totalCommissionEarned: totalEarned,
                 totalPaidOut: totalPaid,
