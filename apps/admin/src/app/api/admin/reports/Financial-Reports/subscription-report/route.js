@@ -94,11 +94,18 @@ export const GET = authMiddlewareAdmin(async (req) => {
     let vendorsWithSubscriptions = [];
     let suppliersWithSubscriptions = [];
 
+    const subscriptionMatch = {
+      $or: [
+        { "subscription.plan": { $exists: true, $ne: null } },
+        { "subscription.history.0": { $exists: true } }
+      ]
+    };
+
     if (userTypeFilter === 'all' || userTypeFilter === 'vendor') {
       const regionQuery = buildRegionQueryFromRequest(req);
       vendorsWithSubscriptions = await VendorModel.find({
         ...regionQuery,
-        "subscription.plan": { $exists: true, $ne: null }
+        ...subscriptionMatch
       }).populate([
         { path: 'subscription.plan', model: 'SubscriptionPlan' },
         { path: 'subscription.history.plan', model: 'SubscriptionPlan' }
@@ -111,7 +118,7 @@ export const GET = authMiddlewareAdmin(async (req) => {
       const regionQuery = buildRegionQueryFromRequest(req);
       suppliersWithSubscriptions = await SupplierModel.find({
         ...regionQuery,
-        "subscription.plan": { $exists: true, $ne: null }
+        ...subscriptionMatch
       }).populate([
         { path: 'subscription.plan', model: 'SubscriptionPlan' },
         { path: 'subscription.history.plan', model: 'SubscriptionPlan' }
@@ -124,7 +131,7 @@ export const GET = authMiddlewareAdmin(async (req) => {
       const regionQuery = buildRegionQueryFromRequest(req);
       doctorsWithSubscriptions = await DoctorModel.find({
         ...regionQuery,
-        "subscription.plan": { $exists: true, $ne: null }
+        ...subscriptionMatch
       }).populate([
         { path: 'subscription.plan', model: 'SubscriptionPlan' },
         { path: 'subscription.history.plan', model: 'SubscriptionPlan' }
@@ -160,23 +167,24 @@ export const GET = authMiddlewareAdmin(async (req) => {
         .filter(user => user.subscription && (user.subscription.plan || (user.subscription.history && user.subscription.history.length > 0)))
         .map(user => {
           const sub = user.subscription;
-          const plan = sub.plan;
+          const historyList = Array.isArray(sub.history) ? sub.history : [];
+          const fallbackHistoryPlan = [...historyList].reverse().find(h => h.plan && typeof h.plan === 'object')?.plan;
+          const plan = (sub.plan && typeof sub.plan === 'object') ? sub.plan : fallbackHistoryPlan;
 
-          if (!plan) return null;
-
-          const derivedStatus = getDerivedStatus(sub.status || plan.status, sub.endDate);
-          const price = plan.discountedPrice || plan.price || 0;
+          const derivedStatus = getDerivedStatus(sub.status || plan?.status, sub.endDate);
+          const price = plan ? (plan.discountedPrice || plan.price || 0) : 0;
+          const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ');
 
           return {
-            purchaseDate: sub.startDate,
-            vendor: user.businessName || user.shopName || user.name || 'N/A',
+            purchaseDate: sub.purchaseDate || sub.startDate,
+            vendor: user.businessName || user.shopName || user.name || fullName || 'N/A',
             city: user.city || 'N/A',
-            subscription: plan.name,
+            subscription: plan?.name || 'Unknown Plan',
             startDate: sub.startDate,
             endDate: sub.endDate,
             price: price,
             planStatus: derivedStatus,
-            paymentMode: 'Online',
+            paymentMode: sub.paymentMode || sub.paymentMethod || 'Online',
             userType: userType,
             type: userType,
             vendorId: user._id,

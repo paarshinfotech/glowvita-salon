@@ -143,9 +143,10 @@ export const SubscriptionReportTable = () => {
       const normalizedStatus = getDerivedStatus(sub.planStatus, sub.endDate, sub.startDate);
       const normalizedSub = { ...sub, planStatus: normalizedStatus };
 
-      const existing = vendorMap.get(normalizedSub.vendor);
+      const vendorKey = String((normalizedSub as any).vendorId || normalizedSub.vendor);
+      const existing = vendorMap.get(vendorKey);
       if (!existing) {
-        vendorMap.set(normalizedSub.vendor, normalizedSub);
+        vendorMap.set(vendorKey, normalizedSub);
       } else {
         const getPriority = (status: string) => {
           if (status === 'Active') return 3;
@@ -157,11 +158,11 @@ export const SubscriptionReportTable = () => {
         const oldPriority = getPriority(existing.planStatus);
 
         if (newPriority > oldPriority) {
-          vendorMap.set(normalizedSub.vendor, normalizedSub);
+          vendorMap.set(vendorKey, normalizedSub);
         } else if (newPriority === oldPriority) {
           // If same priority, keep the latest purchase date
           if (new Date(normalizedSub.purchaseDate) > new Date(existing.purchaseDate)) {
-            vendorMap.set(normalizedSub.vendor, normalizedSub);
+            vendorMap.set(vendorKey, normalizedSub);
           }
         }
       }
@@ -257,7 +258,7 @@ export const SubscriptionReportTable = () => {
         value?.toString().toLowerCase().includes(searchTerm.toLowerCase())
       )
     );
-  }, [uniqueSubscriptionData, subscriptionData, searchTerm, activeTab]);
+  }, [uniqueSubscriptionData, allHistoryData, searchTerm, activeTab]);
 
   // Pagination logic
   const totalItems = filteredData.length;
