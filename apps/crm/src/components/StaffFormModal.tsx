@@ -648,6 +648,71 @@ export const StaffFormModal = ({ isOpen, onClose, staff, initialTab = 'personal'
         toast.success("Timings synchronized with salon hours.");
     };
 
+    // Helper to parse "HH:MM" or "h:MM AM/PM" into minutes since midnight
+    const parseToMinutes = (timeStr?: string): number | null => {
+        if (!timeStr) return null;
+        const clean = String(timeStr).trim().toUpperCase();
+        const isAM = clean.includes('AM');
+        const isPM = clean.includes('PM');
+        const timePart = clean.replace(/[AP]M$/, '').trim();
+        const [hStr, mStr = '0'] = timePart.split(':');
+        let h = parseInt(hStr, 10);
+        const m = parseInt(mStr, 10);
+        if (isNaN(h) || isNaN(m)) return null;
+        if (isPM && h < 12) h += 12;
+        if (isAM && h === 12) h = 0;
+        return h * 60 + m;
+    };
+
+    const formatMinutesToHHMM = (totalMins: number): string => {
+        const h = Math.floor(totalMins / 60);
+        const m = totalMins % 60;
+        return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
+    };
+
+    // Get 30-minute slots matching salon working hours for a given date (YYYY-MM-DD or Date)
+    const getSalonSlotsForDate = (dateValue?: string | Date) => {
+        const fallbackSlots: string[] = [];
+        for (let mins = 9 * 60; mins <= 21 * 60; mins += 30) {
+            fallbackSlots.push(formatMinutesToHHMM(mins));
+        }
+
+        const list = workingHoursData?.workingHoursArray || workingHoursData?.workingHours;
+        if (!Array.isArray(list) || list.length === 0 || !dateValue) {
+            return { isWorking: true, slots: fallbackSlots };
+        }
+
+        const dateObj = dateValue instanceof Date ? dateValue : new Date(`${String(dateValue).split('T')[0]}T00:00:00`);
+        if (isNaN(dateObj.getTime())) {
+            return { isWorking: true, slots: fallbackSlots };
+        }
+
+        const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const targetDay = dayNames[dateObj.getDay()];
+        const dayEntry = list.find((d: any) => String(d.day || '').toLowerCase() === targetDay.toLowerCase());
+
+        if (!dayEntry) {
+            return { isWorking: true, slots: fallbackSlots };
+        }
+
+        const isWorking = dayEntry.isOpen !== undefined ? dayEntry.isOpen !== false : dayEntry.isWorking !== false;
+        if (!isWorking) {
+            return { isWorking: false, slots: [] as string[] };
+        }
+
+        const startMin = parseToMinutes(dayEntry.open || dayEntry.startTime);
+        const endMin = parseToMinutes(dayEntry.close || dayEntry.endTime);
+        if (startMin === null || endMin === null || endMin <= startMin) {
+            return { isWorking: true, slots: fallbackSlots };
+        }
+
+        const slots: string[] = [];
+        for (let mins = startMin; mins <= endMin; mins += 30) {
+            slots.push(formatMinutesToHHMM(mins));
+        }
+        return { isWorking: true, slots };
+    };
+
     const handleBlockTimeChange = (index: number, field: string, value: any) => {
         setFormData((prev: any) => ({
             ...prev,
@@ -655,17 +720,30 @@ export const StaffFormModal = ({ isOpen, onClose, staff, initialTab = 'personal'
                 if (i === index) {
                     const updatedEntry = { ...entry, [field]: value };
 
+                    if (field === 'date') {
+                        const { isWorking, slots } = getSalonSlotsForDate(value);
+                        if (!isWorking || (updatedEntry.startTime && !slots.slice(0, -1).includes(updatedEntry.startTime))) {
+                            updatedEntry.startTime = '';
+                            updatedEntry.startMinutes = 0;
+                        }
+                        if (!isWorking || (updatedEntry.endTime && !slots.includes(updatedEntry.endTime))) {
+                            updatedEntry.endTime = '';
+                            updatedEntry.endMinutes = 0;
+                        }
+                    }
+
                     // Auto-calculate minutes when time fields change
                     if (field === 'startTime' || field === 'endTime') {
-                        const timeToMinutes = (timeStr: string) => {
-                            const [hours, minutes] = timeStr.split(':').map(Number);
-                            return hours * 60 + minutes;
-                        };
+                        const mins = parseToMinutes(value) ?? 0;
 
                         if (field === 'startTime') {
-                            updatedEntry.startMinutes = timeToMinutes(value);
+                            updatedEntry.startMinutes = mins;
+                            if (updatedEntry.endTime && updatedEntry.endTime <= value) {
+                                updatedEntry.endTime = '';
+                                updatedEntry.endMinutes = 0;
+                            }
                         } else if (field === 'endTime') {
-                            updatedEntry.endMinutes = timeToMinutes(value);
+                            updatedEntry.endMinutes = mins;
                         }
                     }
 
@@ -1235,7 +1313,13 @@ export const StaffFormModal = ({ isOpen, onClose, staff, initialTab = 'personal'
                 </div>
             ) : (
                 <div className="space-y-4">
-                    {formData.blockedTimes.map((entry: any, index: number) => (
+                    {formData.blockedTimes.map((entry: any, index: number) => {
+                        const entryDateStr = entry.date instanceof Date ? entry.date.toISOString().split('T')[0] : (entry.date || '');
+                        const { isWorking, slots } = getSalonSlotsForDate(entryDateStr);
+                        const startOptions = slots.length > 1 ? slots.slice(0, -1) : [];
+                        const endOptions = entry.startTime ? slots.filter((slot) => slot > entry.startTime) : [];
+
+                        return (
                         <div key={index} className="border p-4 rounded-lg space-y-4">
                             <div className="flex justify-between items-center">
                                 <h5 className="font-medium">Block Time Entry {index + 1}</h5>
@@ -1255,27 +1339,67 @@ export const StaffFormModal = ({ isOpen, onClose, staff, initialTab = 'personal'
                                     <Input
                                         id={`block-date-${index}`}
                                         type="date"
-                                        value={entry.date instanceof Date ? entry.date.toISOString().split('T')[0] : entry.date}
+                                        value={entryDateStr}
                                         onChange={(e) => handleBlockTimeChange(index, 'date', e.target.value)}
                                     />
                                 </div>
                                 <div>
                                     <Label htmlFor={`block-start-${index}`}>Start Time</Label>
-                                    <Input
-                                        id={`block-start-${index}`}
-                                        type="time"
-                                        value={entry.startTime}
-                                        onChange={(e) => handleBlockTimeChange(index, 'startTime', e.target.value)}
-                                    />
+                                    <Select
+                                        value={entry.startTime || ''}
+                                        onValueChange={(val) => handleBlockTimeChange(index, 'startTime', val)}
+                                        disabled={!entryDateStr || !isWorking || startOptions.length === 0}
+                                    >
+                                        <SelectTrigger id={`block-start-${index}`}>
+                                            <SelectValue
+                                                placeholder={
+                                                    !entryDateStr
+                                                        ? "Select date first"
+                                                        : !isWorking
+                                                            ? "Salon closed"
+                                                            : "Start time"
+                                                }
+                                            />
+                                        </SelectTrigger>
+                                        <SelectContent className="max-h-60 overflow-y-auto">
+                                            {entry.startTime && !startOptions.includes(entry.startTime) && (
+                                                <SelectItem value={entry.startTime}>{entry.startTime}</SelectItem>
+                                            )}
+                                            {startOptions.map((slot) => (
+                                                <SelectItem key={`staff-block-start-${index}-${slot}`} value={slot}>
+                                                    {slot}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
                                 </div>
                                 <div>
                                     <Label htmlFor={`block-end-${index}`}>End Time</Label>
-                                    <Input
-                                        id={`block-end-${index}`}
-                                        type="time"
-                                        value={entry.endTime}
-                                        onChange={(e) => handleBlockTimeChange(index, 'endTime', e.target.value)}
-                                    />
+                                    <Select
+                                        value={entry.endTime || ''}
+                                        onValueChange={(val) => handleBlockTimeChange(index, 'endTime', val)}
+                                        disabled={!entry.startTime || !isWorking || endOptions.length === 0}
+                                    >
+                                        <SelectTrigger id={`block-end-${index}`}>
+                                            <SelectValue
+                                                placeholder={
+                                                    !entry.startTime
+                                                        ? "Select start time"
+                                                        : "End time"
+                                                }
+                                            />
+                                        </SelectTrigger>
+                                        <SelectContent className="max-h-60 overflow-y-auto">
+                                            {entry.endTime && !endOptions.includes(entry.endTime) && (
+                                                <SelectItem value={entry.endTime}>{entry.endTime}</SelectItem>
+                                            )}
+                                            {endOptions.map((slot) => (
+                                                <SelectItem key={`staff-block-end-${index}-${slot}`} value={slot}>
+                                                    {slot}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
                                 </div>
                             </div>
 
@@ -1289,7 +1413,8 @@ export const StaffFormModal = ({ isOpen, onClose, staff, initialTab = 'personal'
                                 />
                             </div>
                         </div>
-                    ))}
+                        );
+                    })}
                 </div>
             )}
         </div>

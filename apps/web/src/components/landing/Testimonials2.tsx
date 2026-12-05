@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, User } from 'lucide-react';
 
 const Testimonials2 = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -9,24 +9,20 @@ const Testimonials2 = () => {
 
   const testimonials = [
     {
-      name: 'Nidhi Deshmukh',
-      image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400',
-      text: "I've tried many salons in the past, but this platform truly connected me with professionals who understand quality and care. The booking process was smooth, the stylist was incredibly skilled, and my overall experience felt premium from start to finish. I finally found a place I can trust with my hair and beauty needs, and I'm genuinely excited to come back again.",
+      name: 'Aarav Kulkarni — Aura Luxe Salon',
+      text: "GlowVita has completely streamlined how we run our salon. From managing staff schedules and walk-in bookings to tracking daily revenue, everything happens in one place. Our no-shows have dropped significantly since we started using automated reminders.",
     },
     {
-      name: 'Priya Sharma',
-      image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400',
-      text: "GlowVita has completely transformed my salon experience! The convenience of finding verified salons near me and booking appointments in just a few taps is incredible. The staff was professional, and the ambiance was perfect.",
+      name: 'Sneha Deshmukh — Velvet Touch Studio',
+      text: "Joining GlowVita helped us reach new clients in our neighborhood effortlessly. The online booking calendar syncs smoothly with our front desk, and the detailed sales and staff commission reports save us hours of manual work every week.",
     },
     {
-      name: 'Ananya Patel',
-      image: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400',
-      text: "What sets GlowVita apart is the transparency and detailed information about services. I knew exactly what to expect before my appointment. The reviews helped me choose the perfect salon, and the experience exceeded my expectations.",
+      name: 'Rohan Verma — Urban Mane Unisex Salon',
+      text: "Before GlowVita, managing multi-service appointments and product inventory was chaotic. Now our stylists know their exact schedule for the day, billing is fast and transparent, and our repeat client rate has grown steadily.",
     },
     {
-      name: 'Meera Krishnan',
-      image: 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=400',
-      text: "I love how easy it is to discover new salons and read genuine reviews from other customers. The booking system is seamless, and the reminders ensure I never miss an appointment. GlowVita has made self-care so much more accessible!",
+      name: 'Kavita Nair — Blossom Beauty Lounge',
+      text: "The partner dashboard gives us complete clarity over our business performance. Setting up seasonal offers, wedding packages, and service menus takes minutes, and customers love how easy it is to book with us online.",
     },
   ];
 
@@ -53,7 +49,7 @@ const Testimonials2 = () => {
           className="relative inline-block text-2xl md:text-3xl font-serif font-bold pb-3"
           style={{ color: '#252B42' }}
         >
-          What Our Customers Say
+          What Our Vendors Say
           <span
             className="absolute left-0 bottom-0 h-[3px] w-full rounded-full"
             style={{ background: 'linear-gradient(to right, #252B42 0%, #252B42 40%, transparent 100%)' }}
@@ -111,9 +107,9 @@ const Testimonials2 = () => {
             Testimonials
           </h3>
           <p className="text-white/80 text-xs md:text-sm max-w-2xl mx-auto leading-relaxed px-6">
-            See how GlowVita has transformed the way customers discover and enjoy salon services.
-            From hassle-free bookings to exceptional salon experiences, these shared stories shine
-            a light on the value we bring to our users.
+            See how GlowVita has transformed the way salon partners manage bookings, grow their business,
+            and delight clients. From effortless scheduling to smart business insights, these shared stories
+            shine a light on the value we bring to our vendors.
           </p>
 
           {/*
@@ -142,16 +138,12 @@ const Testimonials2 = () => {
               &#x201D;
             </span>
 
-            {/* Avatar + connector + text */}
+            {/* Avatar placeholder + connector + text */}
             <div className="flex flex-col md:flex-row items-center md:items-start gap-4">
-              {/* Circular avatar + tan connector */}
+              {/* Circular empty avatar placeholder + tan connector */}
               <div className="flex items-center flex-shrink-0">
-                <div className="w-16 h-16 md:w-20 md:h-20 rounded-full overflow-hidden border border-gray-200 shadow-sm flex-shrink-0">
-                  <img
-                    src={current.image}
-                    alt={current.name}
-                    className="w-full h-full object-cover"
-                  />
+                <div className="w-16 h-16 md:w-20 md:h-20 rounded-full overflow-hidden border border-gray-200 bg-gray-100 shadow-sm flex items-center justify-center flex-shrink-0">
+                  <User className="w-8 h-8 md:w-10 md:h-10 text-gray-400" />
                 </div>
                 <div className="hidden md:flex items-center ml-2 w-10 flex-shrink-0">
                   <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: '#C9956C' }} />
