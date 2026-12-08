@@ -16,6 +16,7 @@ interface CitySalesData {
   productTax: number;
   subscriptionAmount: number;
   smsAmount: number;
+  totalDiscount?: number;
   totalRevenue: number;
 }
 
@@ -116,6 +117,7 @@ export function CityWiseSalesTable({ data, isLoading, filterType, filterValue, c
                 <TableHead className="whitespace-nowrap">Product Tax/GST (₹)</TableHead>
                 <TableHead className="whitespace-nowrap">Subscription Amount (₹)</TableHead>
                 <TableHead className="whitespace-nowrap">SMS Amount (₹)</TableHead>
+                <TableHead className="whitespace-nowrap">Discounts (₹)</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -123,10 +125,10 @@ export function CityWiseSalesTable({ data, isLoading, filterType, filterValue, c
                 displayData.map((item, index) => (
                   <TableRow key={index}>
                     <TableCell className="font-medium">{item.city}</TableCell>
-                    <TableCell className="font-bold">{formatCurrency(item.totalServiceAmount + item.totalProductAmount + item.servicePlatformFees + item.productPlatformFees + item.serviceTax + item.productTax + item.subscriptionAmount + item.smsAmount)}</TableCell>
-                    <TableCell className="font-bold">{formatCurrency(item.servicePlatformFees + item.productPlatformFees + item.subscriptionAmount + item.smsAmount)}</TableCell>
+                    <TableCell className="font-bold">{formatCurrency(item.totalServiceAmount + item.totalProductAmount + item.servicePlatformFees + item.productPlatformFees + item.serviceTax + item.productTax + item.subscriptionAmount + item.smsAmount - (item.totalDiscount || 0))}</TableCell>
+                    <TableCell className="font-bold">{formatCurrency(item.servicePlatformFees + item.productPlatformFees + item.serviceTax + item.productTax + item.subscriptionAmount + item.smsAmount)}</TableCell>
                     <TableCell>{item.totalBusinesses}</TableCell>
-                    <TableCell>{formatCurrency(item.totalServiceAmount)}</TableCell>
+                    <TableCell>{formatCurrency(Math.max(0, (item.totalServiceAmount || 0) - (item.totalDiscount || 0)))}</TableCell>
                     <TableCell>{formatCurrency(item.totalProductAmount)}</TableCell>
                     <TableCell>{formatCurrency(item.servicePlatformFees)}</TableCell>
                     <TableCell>{formatCurrency(item.productPlatformFees)}</TableCell>
@@ -134,11 +136,12 @@ export function CityWiseSalesTable({ data, isLoading, filterType, filterValue, c
                     <TableCell>{formatCurrency(item.productTax)}</TableCell>
                     <TableCell>{formatCurrency(item.subscriptionAmount)}</TableCell>
                     <TableCell>{formatCurrency(item.smsAmount)}</TableCell>
+                    <TableCell className="text-red-600">{formatCurrency(item.totalDiscount || 0)}</TableCell>
                   </TableRow>
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={10} className="text-center">
+                  <TableCell colSpan={13} className="text-center">
                     No city-wise sales data available
                   </TableCell>
                 </TableRow>

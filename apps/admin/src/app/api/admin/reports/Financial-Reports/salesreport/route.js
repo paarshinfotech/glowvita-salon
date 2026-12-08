@@ -177,6 +177,7 @@ export const GET = authMiddlewareAdmin(async (req) => {
           totalPlatformFees: 0,
           totalServiceTax: 0,
           totalProductTax: 0, // Add total product tax/GST
+          totalDiscount: 0,
           subscriptionAmount: 0,
           smsAmount: 0
         });
@@ -200,6 +201,8 @@ export const GET = authMiddlewareAdmin(async (req) => {
       if (vendorData.type.toLowerCase() === 'vendor') {
         const serviceTax = service.rawServiceTax || 0;
         vendorData.totalServiceTax += serviceTax;
+        const serviceDiscount = service.rawServiceDiscount || 0;
+        vendorData.totalDiscount += serviceDiscount;
       }
     });
 
@@ -222,6 +225,7 @@ export const GET = authMiddlewareAdmin(async (req) => {
           totalPlatformFees: 0,
           totalServiceTax: 0,
           totalProductTax: 0, // Add total product tax/GST
+          totalDiscount: 0,
           subscriptionAmount: 0,
           smsAmount: 0
         });
@@ -360,6 +364,7 @@ export const GET = authMiddlewareAdmin(async (req) => {
           totalPlatformFees: 0,
           totalServiceTax: 0,
           totalProductTax: 0, // Add total product tax/GST
+          totalDiscount: 0,
           subscriptionAmount: 0,
           smsAmount: 0
         });
@@ -419,7 +424,8 @@ export const GET = authMiddlewareAdmin(async (req) => {
       // Show '-' for suppliers if they have no service platform fees (as they don't provide services)
       "Service Platform Fees (₹)": vendor.type.toLowerCase() === 'supplier' && vendor.totalPlatformFees === 0 ? '-' : `₹${vendor.totalPlatformFees.toFixed(2)}`,
       "Subscription Amount (₹)": `₹${vendor.subscriptionAmount.toFixed(2)}`,
-      "SMS Amount (₹)": `₹${vendor.smsAmount.toFixed(2)}`
+      "SMS Amount (₹)": `₹${vendor.smsAmount.toFixed(2)}`,
+      "Discounts (₹)": `₹${(vendor.totalDiscount || 0).toFixed(2)}`
     }));
 
 
@@ -433,6 +439,7 @@ export const GET = authMiddlewareAdmin(async (req) => {
       totals.totalPlatformFees += vendor.totalPlatformFees || 0;
       totals.subscriptionAmount += vendor.subscriptionAmount || 0;
       totals.smsAmount += vendor.smsAmount || 0;
+      totals.totalDiscount += vendor.totalDiscount || 0;
       return totals;
     }, {
       totalServiceAmount: 0,
@@ -442,14 +449,15 @@ export const GET = authMiddlewareAdmin(async (req) => {
       totalProductPlatformFee: 0, // Add total product platform fee
       totalPlatformFees: 0,
       subscriptionAmount: 0,
-      smsAmount: 0
+      smsAmount: 0,
+      totalDiscount: 0
     });
 
     // Get unique business names for filter dropdown
     const businessNames = [...new Set(consolidatedData.map(item => item.vendor))].filter(name => name && name !== 'N/A');
 
     // Calculate total business as per the requirement:
-    // total business = Total Service Amount (₹) + Total Product Amount (₹) + Service Tax (₹) + Product Tax/GST (₹) + Product Platform Fee (₹) + Service Platform Fees (₹) + Subscription Amount (₹) + SMS Amount (₹)
+    // total business = Total Service Amount (₹) + Total Product Amount (₹) + Service Tax (₹) + Product Tax/GST (₹) + Product Platform Fee (₹) + Service Platform Fees (₹) + Subscription Amount (₹) + SMS Amount (₹) - Discounts (₹)
     aggregatedTotals.totalBusiness =
       aggregatedTotals.totalServiceAmount +
       aggregatedTotals.totalProductAmount +
@@ -458,7 +466,8 @@ export const GET = authMiddlewareAdmin(async (req) => {
       aggregatedTotals.totalProductPlatformFee +
       aggregatedTotals.totalPlatformFees +
       aggregatedTotals.subscriptionAmount +
-      aggregatedTotals.smsAmount;
+      aggregatedTotals.smsAmount -
+      aggregatedTotals.totalDiscount;
     aggregatedTotals.totalBusinessFormatted = `₹${aggregatedTotals.totalBusiness.toFixed(2)}`;
 
     // Generate city-wise sales data for CityWiseSalesTable component
@@ -476,6 +485,7 @@ export const GET = authMiddlewareAdmin(async (req) => {
           productTax: 0, // Add product tax/GST
           subscriptionAmount: 0,
           smsAmount: 0,
+          totalDiscount: 0,
           totalRevenue: 0
         };
       }
@@ -492,19 +502,22 @@ export const GET = authMiddlewareAdmin(async (req) => {
       cityMap[city].productTax += vendorData.totalProductTax || 0; // Add product tax/GST
       cityMap[city].subscriptionAmount += vendorData.subscriptionAmount || 0;
       cityMap[city].smsAmount += vendorData.smsAmount || 0;
+      cityMap[city].totalDiscount += vendorData.totalDiscount || 0;
 
-      // Calculate total revenue for this city
+      // Calculate total revenue for this city (matches Dashboard Total Revenue formula)
       cityMap[city].totalRevenue =
         cityMap[city].servicePlatformFees +
         cityMap[city].productPlatformFees +
+        cityMap[city].serviceTax +
+        cityMap[city].productTax +
         cityMap[city].subscriptionAmount +
         cityMap[city].smsAmount;
 
       return cityMap;
     }, {});
 
-    // Convert city map to array
-    const cityWiseSalesArray = Object.values(cityWiseSales);
+    // Convert city map to array sorted by totalRevenue descending
+    const cityWiseSalesArray = Object.values(cityWiseSales).sort((a, b) => b.totalRevenue - a.totalRevenue);
 
 
     return NextResponse.json({

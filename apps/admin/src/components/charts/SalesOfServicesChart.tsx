@@ -26,13 +26,15 @@ interface ServiceData {
   rawPlatformFee: number;
   serviceTax: string | null;
   rawServiceTax: number;
+  rawServiceDiscount?: number;
 }
 
 export function SalesOfServicesChart({ servicesData, filterType, filterValue }: { servicesData?: ServiceData[], filterType?: string, filterValue?: string }) {
-  // Format the data for the chart - aggregate services data
+  // Format the data for the chart - use net service amount after discount
   const chartData = servicesData?.map((service: ServiceData) => ({
     name: service.service,
-    value: service.rawTotalServiceAmount, // Use total service amount instead of platform fee
+    value: Math.max(0, (service.rawTotalServiceAmount || 0) - (service.rawServiceDiscount || 0)),
+    discount: service.rawServiceDiscount || 0,
     bookings: service.itemsSold,
     platformFee: service.rawPlatformFee // Keep platform fee for reference
   })) || [];
@@ -78,6 +80,11 @@ export function SalesOfServicesChart({ servicesData, filterType, filterValue }: 
             <p className="text-sm text-muted-foreground">
               <span className="font-medium text-foreground">Sale:</span> ₹{data.value.toLocaleString('en-IN')}
             </p>
+            {data.discount > 0 && (
+              <p className="text-sm text-red-600">
+                <span className="font-medium">Discount:</span> -₹{data.discount.toLocaleString('en-IN')}
+              </p>
+            )}
             <p className="text-sm text-muted-foreground">
               <span className="font-medium text-foreground">Platform Fee:</span> ₹{data.platformFee?.toLocaleString('en-IN') || '0.00'}
             </p>

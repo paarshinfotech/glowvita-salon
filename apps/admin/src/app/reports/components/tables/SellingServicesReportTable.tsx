@@ -277,12 +277,14 @@ export const SellingServicesReportTable = () => {
                 <TableHead>Total Service Amount</TableHead>
                 <TableHead>Platform Fee</TableHead>
                 <TableHead>Service Tax</TableHead>
+                <TableHead>Service Discount</TableHead>
+                <TableHead>Service Sales Total</TableHead>
                 <TableHead>Items Sold</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               <TableRow>
-                <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
+                <TableCell colSpan={9} className="text-center text-muted-foreground py-8">
                   No selling services data available.
                 </TableCell>
               </TableRow>
@@ -347,7 +349,7 @@ export const SellingServicesReportTable = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 mb-6">
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium">Total Business</CardTitle>
@@ -393,6 +395,16 @@ export const SellingServicesReportTable = () => {
             <div className="text-2xl font-bold">{data?.aggregatedTotals?.totalServiceTaxFormatted || '-'}</div>
           </CardContent>
         </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium">Service Discount</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-red-600">
+              {data?.aggregatedTotals?.totalDiscountFormatted || '₹0.00'}
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       <FilterModal
@@ -417,27 +429,53 @@ export const SellingServicesReportTable = () => {
               <TableHead>Total Service Amount</TableHead>
               <TableHead>Platform Fee</TableHead>
               <TableHead>Service Tax</TableHead>
+              <TableHead>Service Discount</TableHead>
+              <TableHead>Service Sales Total</TableHead>
               <TableHead>Items Sold</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {paginatedData.map((service: any, index: number) => (
-              <TableRow key={startIndex + index}>
-                <TableCell className="font-medium">{service.service}</TableCell>
-                <TableCell>{service.vendor}</TableCell>
-                <TableCell>{service.city}</TableCell>
-                <TableCell>{service.totalServiceAmount}</TableCell>
-                <TableCell>{service.platformFee || '-'}</TableCell>
-                <TableCell>{service.serviceTax || '-'}</TableCell>
-                <TableCell>{service.itemsSold}</TableCell>
-              </TableRow>
-            ))}
+            {paginatedData.map((service: any, index: number) => {
+              const rawServiceSalesTotal =
+                service.rawServiceSalesTotal !== undefined
+                  ? service.rawServiceSalesTotal
+                  : (service.rawTotalServiceAmount || 0) +
+                    (service.rawPlatformFee || 0) +
+                    (service.rawServiceTax || 0) -
+                    (service.rawServiceDiscount || 0);
+              return (
+                <TableRow key={startIndex + index}>
+                  <TableCell className="font-medium">{service.service}</TableCell>
+                  <TableCell>{service.vendor}</TableCell>
+                  <TableCell>{service.city}</TableCell>
+                  <TableCell>{service.totalServiceAmount}</TableCell>
+                  <TableCell>{service.platformFee || '-'}</TableCell>
+                  <TableCell>{service.serviceTax || '-'}</TableCell>
+                  <TableCell className="text-red-600">{service.serviceDiscount || '₹0.00'}</TableCell>
+                  <TableCell className="font-medium">{service.serviceSalesTotal || `₹${rawServiceSalesTotal.toFixed(2)}`}</TableCell>
+                  <TableCell>{service.itemsSold}</TableCell>
+                </TableRow>
+              );
+            })}
             {paginatedData.length > 0 && (
               <TableRow className="bg-muted font-semibold">
                 <TableCell colSpan={3}>TOTAL</TableCell>
                 <TableCell>₹{paginatedData.reduce((sum, service: any) => sum + (service.rawTotalServiceAmount || 0), 0).toFixed(2)}</TableCell>
                 <TableCell>₹{paginatedData.reduce((sum, service: any) => sum + (service.rawPlatformFee || 0), 0).toFixed(2)}</TableCell>
                 <TableCell>₹{paginatedData.reduce((sum, service: any) => sum + (service.rawServiceTax || 0), 0).toFixed(2)}</TableCell>
+                <TableCell className="text-red-600">₹{paginatedData.reduce((sum, service: any) => sum + (service.rawServiceDiscount || 0), 0).toFixed(2)}</TableCell>
+                <TableCell>
+                  ₹{paginatedData.reduce((sum, service: any) => {
+                    const rowTotal =
+                      service.rawServiceSalesTotal !== undefined
+                        ? service.rawServiceSalesTotal
+                        : (service.rawTotalServiceAmount || 0) +
+                          (service.rawPlatformFee || 0) +
+                          (service.rawServiceTax || 0) -
+                          (service.rawServiceDiscount || 0);
+                    return sum + rowTotal;
+                  }, 0).toFixed(2)}
+                </TableCell>
                 <TableCell>{paginatedData.reduce((sum, service: any) => sum + (parseInt(service.itemsSold) || 0), 0)}</TableCell>
               </TableRow>
             )}

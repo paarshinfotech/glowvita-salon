@@ -835,3 +835,81 @@
 [2026-07-13T10:59:51.709Z] Sending email via transporter...
 [2026-07-13T10:59:56.975Z] Email sent successfully. MessageID: <0eed8e1f-08f4-8c73-5c5b-bcd245daa9f9@gmail.com>
 [2026-07-13T11:00:16.575Z] Hard timeout (30s) reached for PDF generation
+[2026-12-07T09:05:36.395Z] Attempting to send email to: pagaretushar93@gmail.com
+[2026-12-07T09:05:36.398Z] Generating invoice template...
+[2026-12-07T09:05:36.764Z] Invoice template generated successfully from formal invoice.
+[2026-12-07T09:05:36.764Z] Starting PDF generation...
+[2026-12-07T09:05:36.765Z] Launching Chromium...
+[2026-12-07T09:05:37.228Z] Playwright PDF Error: browserType.launch: Executable doesn't exist at C:\Users\Dell\AppData\Local\ms-playwright\chromium_headless_shell-1228\chrome-headless-shell-win64\chrome-headless-shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+[2026-12-07T09:05:37.229Z] PDF Generation overall failed: browserType.launch: Executable doesn't exist at C:\Users\Dell\AppData\Local\ms-playwright\chromium_headless_shell-1228\chrome-headless-shell-win64\chrome-headless-shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+[2026-12-07T09:05:37.566Z] Sending email via transporter...
+[2026-12-07T09:05:41.157Z] Email sent successfully. MessageID: <1cdbf7c9-9718-cf21-6248-09340199fa86@glowvitasalon.com>
+[2026-12-07T09:06:07.023Z] Hard timeout (30s) reached for PDF generation
+[2026-12-07T12:44:15.095Z] Attempting to send email to: pagaretushar93@gmail.com
+[2026-12-07T12:44:15.097Z] Generating invoice template...
+[2026-12-07T12:44:15.867Z] Invoice template generated successfully from formal invoice.
+[2026-12-07T12:44:15.867Z] Starting PDF generation...
+[2026-12-07T12:44:15.868Z] Launching Chromium...
+[2026-12-07T12:44:16.786Z] Playwright PDF Error: browserType.launch: Executable doesn't exist at C:\Users\Dell\AppData\Local\ms-playwright\chromium_headless_shell-1228\chrome-headless-shell-win64\chrome-headless-shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+[2026-12-07T12:44:16.787Z] PDF Generation overall failed: browserType.launch: Executable doesn't exist at C:\Users\Dell\AppData\Local\ms-playwright\chromium_headless_shell-1228\chrome-headless-shell-win64\chrome-headless-shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+[2026-12-07T12:44:17.086Z] Sending email via transporter...
+[2026-12-07T12:44:20.992Z] Email sent successfully. MessageID: <31619cfb-c315-b2fa-56d5-94d53ea4947f@glowvitasalon.com>
+[2026-12-07T12:44:46.754Z] Hard timeout (30s) reached for PDF generation
+[2026-12-08T09:40:14.756Z] Attempting to send email to: pagaretushar93@gmail.com
+[2026-12-08T09:40:14.758Z] Generating invoice template...
+[2026-12-08T09:40:15.101Z] Invoice template generated successfully from formal invoice.
+[2026-12-08T09:40:15.102Z] Starting PDF generation...
+[2026-12-08T09:40:15.102Z] Launching Chromium...
+[2026-12-08T09:40:15.896Z] Playwright PDF Error: browserType.launch: Executable doesn't exist at C:\Users\Dell\AppData\Local\ms-playwright\chromium_headless_shell-1228\chrome-headless-shell-win64\chrome-headless-shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+[2026-12-08T09:40:15.897Z] PDF Generation overall failed: browserType.launch: Executable doesn't exist at C:\Users\Dell\AppData\Local\ms-playwright\chromium_headless_shell-1228\chrome-headless-shell-win64\chrome-headless-shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+[2026-12-08T09:40:16.025Z] Sending email via transporter...
+[2026-12-08T09:40:24.295Z] Email sent successfully. MessageID: <66232938-61ea-5dfb-d276-869c23e93707@glowvitasalon.com>
+[2026-12-08T09:40:45.818Z] Hard timeout (30s) reached for PDF generation
