@@ -158,26 +158,36 @@ async function getVendorMetricsHandler(request) {
       {
         $addFields: {
           effectiveAmount: {
-            $add: [
+            $max: [
+              0,
               {
-                $cond: {
-                  if: { $eq: ["$isMultiService", true] },
-                  then: {
-                    $cond: {
-                      if: {
-                        $and: [
-                          { $ne: ["$serviceItems", null] },
-                          { $isArray: "$serviceItems" }
-                        ]
+                $subtract: [
+                  {
+                    $add: [
+                      {
+                        $cond: {
+                          if: { $eq: ["$isMultiService", true] },
+                          then: {
+                            $cond: {
+                              if: {
+                                $and: [
+                                  { $ne: ["$serviceItems", null] },
+                                  { $isArray: "$serviceItems" }
+                                ]
+                              },
+                              then: { $sum: "$serviceItems.amount" },
+                              else: { $ifNull: ["$amount", 0] }
+                            }
+                          },
+                          else: { $ifNull: ["$amount", 0] }
+                        }
                       },
-                      then: { $sum: "$serviceItems.amount" },
-                      else: { $ifNull: ["$amount", 0] }
-                    }
+                      { $ifNull: ["$addOnsAmount", 0] }
+                    ]
                   },
-                  else: { $ifNull: ["$amount", 0] }
-                }
-              },
-              { $ifNull: ["$addOnsAmount", 0] }
+                  { $max: [{ $ifNull: ["$discountAmount", 0] }, { $ifNull: ["$discount", 0] }] }
+                ]
+              }
             ]
           }
         }
@@ -207,26 +217,36 @@ async function getVendorMetricsHandler(request) {
           {
             $addFields: {
               effectiveAmount: {
-                $add: [
+                $max: [
+                  0,
                   {
-                    $cond: {
-                      if: { $eq: ["$isMultiService", true] },
-                      then: {
-                        $cond: {
-                          if: {
-                            $and: [
-                              { $ne: ["$serviceItems", null] },
-                              { $isArray: "$serviceItems" }
-                            ]
+                    $subtract: [
+                      {
+                        $add: [
+                          {
+                            $cond: {
+                              if: { $eq: ["$isMultiService", true] },
+                              then: {
+                                $cond: {
+                                  if: {
+                                    $and: [
+                                      { $ne: ["$serviceItems", null] },
+                                      { $isArray: "$serviceItems" }
+                                    ]
+                                  },
+                                  then: { $sum: "$serviceItems.amount" },
+                                  else: { $ifNull: ["$amount", 0] }
+                                }
+                              },
+                              else: { $ifNull: ["$amount", 0] }
+                            }
                           },
-                          then: { $sum: "$serviceItems.amount" },
-                          else: { $ifNull: ["$amount", 0] }
-                        }
+                          { $ifNull: ["$addOnsAmount", 0] }
+                        ]
                       },
-                      else: { $ifNull: ["$amount", 0] }
-                    }
-                  },
-                  { $ifNull: ["$addOnsAmount", 0] }
+                      { $max: [{ $ifNull: ["$discountAmount", 0] }, { $ifNull: ["$discount", 0] }] }
+                    ]
+                  }
                 ]
               }
             }

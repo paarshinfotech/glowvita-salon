@@ -50,14 +50,16 @@ const getCustomDateRanges = (startDateStr, endDateStr) => {
  * service price (discounted service price / booked amount + add-ons - coupon/discount),
  * matching StaffAccounting commissionable service amounts (excluding tax & platform fee).
  */
-function accumulateStaffSales(
+function accumulateStaffMetrics(
   appointments,
   staffIdSet,
   staffIdByName,
+  staffRateMap,
   servicePriceMap,
   serviceNamePriceMap
 ) {
   const salesMap = new Map();
+  const commissionMap = new Map();
 
   const resolveStaffId = (rawId, rawName) => {
     const idStr = rawId ? rawId.toString() : "";
@@ -72,8 +74,37 @@ function accumulateStaffSales(
     salesMap.set(staffId, (salesMap.get(staffId) || 0) + amount);
   };
 
+  const addCommission = (staffId, amount) => {
+    if (!staffId || !Number.isFinite(amount)) return;
+    commissionMap.set(staffId, (commissionMap.get(staffId) || 0) + amount);
+  };
+
+  const computeItemCommission = (staffId, base, net, storedCommObj, totalDiscount) => {
+    if (!staffId) return 0;
+    const storedAmt = Number(storedCommObj?.amount) || 0;
+    const storedRate = Number(storedCommObj?.rate) || 0;
+    const staffRate = staffRateMap.get(staffId) || 0;
+
+    if (totalDiscount > 0) {
+      if (storedRate > 0) {
+        return Number(((net * storedRate) / 100).toFixed(2));
+      }
+      if (staffRate > 0) {
+        return Number(((net * staffRate) / 100).toFixed(2));
+      }
+      if (storedAmt > 0 && base > 0) {
+        return Number(((storedAmt * net) / base).toFixed(2));
+      }
+      return 0;
+    }
+
+    if (storedAmt > 0) return storedAmt;
+    const effectiveRate = storedRate > 0 ? storedRate : staffRate;
+    return effectiveRate > 0 ? Number(((net * effectiveRate) / 100).toFixed(2)) : 0;
+  };
+
   for (const appt of appointments) {
-    if (appt.isMultiService && Array.isArray(appt.serviceItems) && appt.serviceItems.length > 0) {
+    if (Array.isArray(appt.serviceItems) && appt.serviceItems.length > 0) {
       const itemEntries = appt.serviceItems.map((item) => {
         const serviceId = (item.service?._id || item.service)?.toString();
         const serviceName = item.service?.name || item.serviceName || "Unknown Service";
@@ -89,14 +120,24 @@ function accumulateStaffSales(
       });
 
       const totalBase = itemEntries.reduce((sum, entry) => sum + entry.itemBase, 0);
-      const totalDiscount = appt.discountAmount || appt.discount || 0;
+      const totalDiscount = Math.max(Number(appt.discountAmount) || 0, Number(appt.discount) || 0);
 
       for (const { item, itemBase } of itemEntries) {
         const itemDiscount =
           totalBase > 0 && totalDiscount > 0 ? (itemBase / totalBase) * totalDiscount : 0;
         const itemFinalSale = Math.max(0, itemBase - itemDiscount);
-        const staffId = resolveStaffId(item.staff?._id || item.staff, item.staffName);
+        const staffId = resolveStaffId(
+          item.staff?._id || item.staff || appt.staff?._id || appt.staff,
+          item.staffName || appt.staffName
+        );
         addSale(staffId, itemFinalSale);
+        const commObj =
+          (item.staffCommission?.amount || item.staffCommission?.rate)
+            ? item.staffCommission
+            : appt.serviceItems.length === 1
+            ? appt.staffCommission
+            : null;
+        addCommission(staffId, computeItemCommission(staffId, itemBase, itemFinalSale, commObj, totalDiscount));
       }
       continue;
     }
@@ -108,7 +149,7 @@ function accumulateStaffSales(
         ? appt.amount
         : servicePriceMap[serviceId] || serviceNamePriceMap[serviceName] || 0;
     const baseAmount = servicePrice + (appt.addOnsAmount || 0);
-    const discount = appt.discountAmount || appt.discount || 0;
+    const discount = Math.max(Number(appt.discountAmount) || 0, Number(appt.discount) || 0);
     const finalServiceSale = Math.max(0, baseAmount - discount);
 
     if (
@@ -118,17 +159,29 @@ function accumulateStaffSales(
     ) {
       const members = appt.weddingPackageDetails.teamMembers;
       const share = finalServiceSale / members.length;
+      const baseShare = baseAmount / members.length;
       for (const m of members) {
         const staffId = resolveStaffId(m?._id || m, m?.fullName || m?.name);
         addSale(staffId, share);
+        const teamComm = (appt.weddingPackageDetails?.teamCommissions || []).find(
+          (c) => c.staffId?.toString() === staffId
+        );
+        addCommission(
+          staffId,
+          computeItemCommission(staffId, baseShare, share, teamComm ? { amount: teamComm.amount } : null, discount)
+        );
       }
     } else {
       const staffId = resolveStaffId(appt.staff?._id || appt.staff, appt.staffName);
       addSale(staffId, finalServiceSale);
+      addCommission(
+        staffId,
+        computeItemCommission(staffId, baseAmount, finalServiceSale, appt.staffCommission, discount)
+      );
     }
   }
 
-  return salesMap;
+  return { salesMap, commissionMap };
 }
 
 async function getStaffPerformanceHandler(req) {
@@ -161,7 +214,7 @@ async function getStaffPerformanceHandler(req) {
     const [allStaff, vendorServicesDoc, filteredAppointments, twoMonthAppointments, commissionStats] =
       await Promise.all([
         StaffModel.find({ vendorId: { $in: vendorMatchValues } })
-          .select("_id fullName commissionRate accumulatedEarnings")
+          .select("_id fullName commission commissionRate accumulatedEarnings")
           .lean(),
         VendorServicesModel.findOne({ vendor: { $in: vendorMatchValues } }).lean(),
         AppointmentModel.find({
@@ -178,14 +231,18 @@ async function getStaffPerformanceHandler(req) {
           {
             $match: {
               vendorId: { $in: vendorMatchValues },
-              type: "CREDIT",
+              type: { $in: ["CREDIT", "DEBIT"] },
               ...(hasDateFilter ? { transactionDate: { $gte: startDate, $lte: endDate } } : {}),
             },
           },
           {
             $group: {
               _id: "$staffId",
-              totalCommissionEarned: { $sum: "$amount" },
+              totalCommissionEarned: {
+                $sum: {
+                  $cond: [{ $eq: ["$type", "CREDIT"] }, "$amount", { $multiply: ["$amount", -1] }],
+                },
+              },
             },
           },
         ]),
@@ -203,17 +260,23 @@ async function getStaffPerformanceHandler(req) {
 
     const staffIdSet = new Set(allStaff.map((s) => s._id.toString()));
     const staffIdByName = new Map();
+    const staffRateMap = new Map();
     for (const s of allStaff) {
+      const idStr = s._id.toString();
       if (s.fullName) {
-        staffIdByName.set(s.fullName.trim().toLowerCase(), s._id.toString());
+        staffIdByName.set(s.fullName.trim().toLowerCase(), idStr);
+      }
+      if (s.commission && Number(s.commissionRate) > 0) {
+        staffRateMap.set(idStr, Number(s.commissionRate));
       }
     }
 
-    // Filtered sales for Staff Commission Dashboard
-    const filteredSalesMap = accumulateStaffSales(
+    // Filtered sales & commissions for Staff Commission Dashboard
+    const { salesMap: filteredSalesMap, commissionMap: apptCommissionMap } = accumulateStaffMetrics(
       filteredAppointments,
       staffIdSet,
       staffIdByName,
+      staffRateMap,
       servicePriceMap,
       serviceNamePriceMap
     );
@@ -230,33 +293,37 @@ async function getStaffPerformanceHandler(req) {
       }
     }
 
-    const thisMonthSalesMap = accumulateStaffSales(
+    const { salesMap: thisMonthSalesMap } = accumulateStaffMetrics(
       thisMonthAppts,
       staffIdSet,
       staffIdByName,
+      staffRateMap,
       servicePriceMap,
       serviceNamePriceMap
     );
-    const prevMonthSalesMap = accumulateStaffSales(
+    const { salesMap: prevMonthSalesMap } = accumulateStaffMetrics(
       prevMonthAppts,
       staffIdSet,
       staffIdByName,
+      staffRateMap,
       servicePriceMap,
       serviceNamePriceMap
     );
 
-    const commissionMap = new Map();
+    const txCommissionMap = new Map();
     for (const stat of commissionStats) {
-      commissionMap.set(String(stat._id), stat.totalCommissionEarned || 0);
+      txCommissionMap.set(String(stat._id), Math.max(0, stat.totalCommissionEarned || 0));
     }
 
     const staffCommission = allStaff
       .map((staff) => {
         const id = staff._id.toString();
         const totalSale = Number((filteredSalesMap.get(id) || 0).toFixed(2));
-        const hasTx = commissionMap.has(id);
-        const totalCommission = hasTx
-          ? Number(commissionMap.get(id).toFixed(2))
+        const hasApptComm = apptCommissionMap.has(id);
+        const totalCommission = hasApptComm
+          ? Number((apptCommissionMap.get(id) || 0).toFixed(2))
+          : txCommissionMap.has(id)
+          ? Number((txCommissionMap.get(id) || 0).toFixed(2))
           : !hasDateFilter
           ? Number((staff.accumulatedEarnings || 0).toFixed(2))
           : 0;
