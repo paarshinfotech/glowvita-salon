@@ -39,6 +39,7 @@ type SocialMediaTemplateFormData = Omit<SocialMediaTemplate, 'imageFile' | 'imag
 interface SocialMediaTemplateFormProps {
   initialData?: Partial<SocialMediaTemplate> | null;
   categoryOptions?: string[];
+  categoryItems?: { name: string; description?: string }[];
   onSubmit: (data: FormData) => Promise<void>;
   onCancel: () => void;
   isSubmitting?: boolean;
@@ -97,6 +98,7 @@ const buildFormDataFromInitial = (initialData: Partial<SocialMediaTemplate> | nu
 function SocialMediaTemplateFormContent({
   initialData,
   categoryOptions = [],
+  categoryItems = [],
   onCancel,
   isSubmitting = false,
   onSubmit,
@@ -162,7 +164,19 @@ function SocialMediaTemplateFormContent({
   }, [imagePreview]);
 
   const handleSelectChange = (name: keyof SocialMediaTemplate, value: string) => {
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    setFormData((prev) => {
+      if (name === 'category') {
+        const matched = categoryItems.find(
+          (item) => item.name.toLowerCase() === value.toLowerCase()
+        );
+        return {
+          ...prev,
+          category: value,
+          ...(matched?.description ? { description: matched.description } : {}),
+        };
+      }
+      return { ...prev, [name]: value };
+    });
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {

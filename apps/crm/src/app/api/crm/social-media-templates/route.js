@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import _db from '../../../../../../../packages/lib/src/db.js';
 import mongoose from 'mongoose';
 import { authMiddlewareCrm } from '../../../../middlewareCrm.js';
+import { uploadBase64 } from '../../../../../../../packages/lib/src/utils/upload.js';
 
 const { default: SocialMediaTemplateModel, modelName } = await import("../../../../../../../packages/lib/src/models/Marketing/socialMediaTemplate.model.js");
 
@@ -178,7 +179,7 @@ export const POST = authMiddlewareCrm(async (req) => {
     }
 
     const body = await req.json();
-    const { templateId, jsonData, title, customizations } = body;
+    const { templateId, jsonData, previewImage, title, customizations } = body;
 
     if (!templateId || !jsonData) {
       return NextResponse.json(
@@ -200,6 +201,15 @@ export const POST = authMiddlewareCrm(async (req) => {
       );
     }
 
+    let uploadedPreviewUrl = null;
+    if (previewImage && typeof previewImage === 'string' && previewImage.startsWith('data:image')) {
+      try {
+        uploadedPreviewUrl = await uploadBase64(previewImage, `custom-template-${vendorId}`);
+      } catch (uploadErr) {
+        console.warn('Preview image upload failed, falling back:', uploadErr?.message);
+      }
+    }
+
     const existingCopy = await SocialMediaTemplate.findOne({
       vendorId,
       parentTemplateId: templateId,
@@ -210,6 +220,9 @@ export const POST = authMiddlewareCrm(async (req) => {
       existingCopy.jsonData = jsonData;
       existingCopy.title = title || existingCopy.title;
       existingCopy.updatedBy = vendorId;
+      if (uploadedPreviewUrl) {
+        existingCopy.imageUrl = uploadedPreviewUrl;
+      }
       if (customizations) existingCopy.customizations = customizations;
       savedCopy = await existingCopy.save();
       return NextResponse.json({
@@ -225,7 +238,7 @@ export const POST = authMiddlewareCrm(async (req) => {
         status: 'Draft',
         isActive: true,
         jsonData,
-        imageUrl: originalTemplate.imageUrl,
+        imageUrl: uploadedPreviewUrl || originalTemplate.imageUrl,
         createdBy: vendorId,
         createdByModel: 'Vendor',
         updatedBy: vendorId,

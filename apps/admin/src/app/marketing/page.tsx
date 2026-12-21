@@ -215,12 +215,12 @@ export default function PlatformMarketingPage() {
   };
   
   const popularPackages = smsPackages.filter((pkg: SmsPackage) => pkg.isPopular);
-  const socialMediaTemplateCategories = Array.isArray(superData)
+  const socialMediaTemplateCategoryItems = Array.isArray(superData)
     ? superData
-        .filter((item: any) => item.type === 'socialMediaTemplateType')
-        .map((item: any) => item.name)
-        .filter(Boolean)
+        .filter((item: any) => item.type === 'socialMediaTemplateType' && item.name)
+        .map((item: any) => ({ name: item.name, description: item.description || '' }))
     : [];
+  const socialMediaTemplateCategories = socialMediaTemplateCategoryItems.map((item) => item.name);
 
   const smsTemplateTypes = Array.isArray(superData)
     ? superData
@@ -1519,7 +1519,11 @@ export default function PlatformMarketingPage() {
 
       {/* Social Media Template Form Dialog */}
       <Dialog open={isSocialMediaTemplateFormOpen} onOpenChange={setIsSocialMediaTemplateFormOpen}>
-        <DialogContent className="sm:max-w-7xl w-full flex flex-col gap-0 p-0 max-h-[90vh] overflow-hidden">
+        <DialogContent
+          className="sm:max-w-[95vw] w-[95vw] flex flex-col gap-0 p-0 max-h-[94vh] overflow-hidden"
+          onInteractOutside={(e) => e.preventDefault()}
+          onEscapeKeyDown={(e) => e.preventDefault()}
+        >
           <DialogHeader className="px-6 pt-5 pb-3 shrink-0 border-b">
             <DialogTitle>
               {isEditSocialMediaTemplateMode ? 'Edit Social Media Template' : 'Create New Social Media Template'}
@@ -1534,6 +1538,7 @@ export default function PlatformMarketingPage() {
               key={selectedSocialMediaTemplate?._id || selectedSocialMediaTemplate?.id || 'new'}
               initialData={selectedSocialMediaTemplate}
               categoryOptions={socialMediaTemplateCategories}
+              categoryItems={socialMediaTemplateCategoryItems}
               onSubmit={handleSocialMediaTemplateSubmit}
               onCancel={() => {
                 setIsSocialMediaTemplateFormOpen(false);

@@ -56,6 +56,7 @@ export default function TemplateEditorModal({ template, isOpen, onClose }: Templ
       await saveCustomizedTemplate({
         templateId: targetTemplateId,
         jsonData: data.jsonData,
+        previewImage: data.previewImage,
         title: `${template.title}${template.isCustomized ? '' : ' - Edited'}`,
         customizations: {
           lastModified: new Date().toISOString(),
@@ -84,7 +85,11 @@ export default function TemplateEditorModal({ template, isOpen, onClose }: Templ
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-7xl h-[95vh] flex flex-col p-0">
+      <DialogContent
+        className="max-w-[96vw] w-[96vw] h-[94vh] flex flex-col p-0"
+        onInteractOutside={(e) => e.preventDefault()}
+        onEscapeKeyDown={(e) => e.preventDefault()}
+      >
         <DialogHeader className="flex-shrink-0 px-6 py-4 border-b">
           <div>
               <DialogTitle className="text-xl">

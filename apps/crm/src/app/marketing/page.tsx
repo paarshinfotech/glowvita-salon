@@ -6,7 +6,7 @@ import { Button } from "@repo/ui/button";
 import {
   MessageSquare, Users, MessageCircle, Ticket,
   Clock, RefreshCw, Eye, ArrowLeft, CheckCircle,
-  Star, Zap, Instagram, Facebook, Youtube, Twitter, Linkedin
+  Star, Zap, Instagram, Facebook, Youtube, Twitter, Linkedin, Mail, Phone
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
@@ -427,6 +427,28 @@ export default function MarketingPage() {
                 <div>
                   <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Assigned Agent</span>
                   <p className="font-medium text-slate-700">{selectedTicket.agentId?.name || 'Auto-assigning'}</p>
+                  {selectedTicket.agentId && (selectedTicket.agentId.phone || selectedTicket.agentId.email) && (
+                    <div className="mt-1 space-y-0.5 text-xs text-slate-600">
+                      {selectedTicket.agentId.phone && (
+                        <a
+                          href={`tel:${selectedTicket.agentId.phone}`}
+                          className="flex items-center gap-1.5 hover:text-primary transition-colors"
+                        >
+                          <Phone className="h-3 w-3 text-slate-400 shrink-0" />
+                          <span>{selectedTicket.agentId.phone}</span>
+                        </a>
+                      )}
+                      {selectedTicket.agentId.email && (
+                        <a
+                          href={`mailto:${selectedTicket.agentId.email}`}
+                          className="flex items-center gap-1.5 hover:text-primary transition-colors break-all"
+                        >
+                          <Mail className="h-3 w-3 text-slate-400 shrink-0" />
+                          <span>{selectedTicket.agentId.email}</span>
+                        </a>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
 

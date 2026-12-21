@@ -167,6 +167,7 @@ export default function SocialMediaTemplatesPage() {
                 imageUrl={template.imageUrl}
                 jsonData={isAllTemplates ? template.jsonData : (template.editorJsonData ?? template.jsonData)}
                 alt={template.title}
+                preferCanvasPreview={!isAllTemplates}
               />
               <div className="absolute top-2 right-2 flex flex-col items-end gap-1">
                 <Badge variant="secondary" className="text-xs">{template.category}</Badge>
