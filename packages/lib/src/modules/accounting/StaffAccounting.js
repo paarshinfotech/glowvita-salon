@@ -39,10 +39,37 @@ export const syncStaffCommission = async (appointmentId) => {
         let targetCommissions = [];
 
         if (isEligible) {
+            const totalDiscount = Math.max(Number(appointment.discountAmount) || 0, Number(appointment.discount) || 0);
+
             // PRIORITY 1: Use serviceItems (works for both single and multi-service appointments)
             if (appointment.serviceItems && appointment.serviceItems.length > 0) {
+                const totalBase = appointment.serviceItems.reduce((sum, item) => {
+                    return sum + (Number(item.amount) || 0) + (item.addOns || []).reduce((s, a) => s + (Number(a.price) || 0), 0);
+                }, 0);
+
                 for (const item of appointment.serviceItems) {
-                    const commAmount = item.staffCommission?.amount || 0;
+                    const storedCommAmount = Number(item.staffCommission?.amount) || 0;
+                    const storedRate = Number(item.staffCommission?.rate) || 0;
+                    let commAmount = storedCommAmount;
+
+                    if (totalDiscount > 0 && item.staff) {
+                        const itemBase = (Number(item.amount) || 0) + (item.addOns || []).reduce((s, a) => s + (Number(a.price) || 0), 0);
+                        const itemDiscount = totalBase > 0 ? (itemBase / totalBase) * totalDiscount : 0;
+                        const itemNet = Math.max(0, itemBase - itemDiscount);
+
+                        if (storedRate > 0) {
+                            commAmount = Number(((itemNet * storedRate) / 100).toFixed(2));
+                        } else if (storedCommAmount > 0 && itemBase > 0) {
+                            commAmount = Number(((storedCommAmount * itemNet) / itemBase).toFixed(2));
+                        } else {
+                            const staffDoc = await StaffModel.findById(item.staff).select('commission commissionRate');
+                            const staffRate = staffDoc?.commission ? (Number(staffDoc.commissionRate) || 0) : 0;
+                            if (staffRate > 0) {
+                                commAmount = Number(((itemNet * staffRate) / 100).toFixed(2));
+                            }
+                        }
+                    }
+
                     if (item.staff && commAmount > 0) {
                         targetCommissions.push({
                             staffId: item.staff.toString(),
@@ -77,8 +104,27 @@ export const syncStaffCommission = async (appointmentId) => {
             // We now do this if targetCommissions is still empty OR if we want to ensure root commissions are never missed
             if (targetCommissions.length === 0) {
                 const rootStaffId = appointment.staff?._id || appointment.staff;
-                const rootCommAmount = appointment.staffCommission?.amount || 0;
-                
+                const storedRootComm = Number(appointment.staffCommission?.amount) || 0;
+                const storedRootRate = Number(appointment.staffCommission?.rate) || 0;
+                let rootCommAmount = storedRootComm;
+
+                if (totalDiscount > 0 && rootStaffId) {
+                    const base = (Number(appointment.amount) || 0) + (Number(appointment.addOnsAmount) || 0);
+                    const net = Math.max(0, base - totalDiscount);
+
+                    if (storedRootRate > 0) {
+                        rootCommAmount = Number(((net * storedRootRate) / 100).toFixed(2));
+                    } else if (storedRootComm > 0 && base > 0) {
+                        rootCommAmount = Number(((storedRootComm * net) / base).toFixed(2));
+                    } else {
+                        const staffDoc = await StaffModel.findById(rootStaffId).select('commission commissionRate');
+                        const staffRate = staffDoc?.commission ? (Number(staffDoc.commissionRate) || 0) : 0;
+                        if (staffRate > 0) {
+                            rootCommAmount = Number(((net * staffRate) / 100).toFixed(2));
+                        }
+                    }
+                }
+
                 if (rootStaffId && rootCommAmount > 0) {
                     targetCommissions.push({
                         staffId: rootStaffId.toString(),

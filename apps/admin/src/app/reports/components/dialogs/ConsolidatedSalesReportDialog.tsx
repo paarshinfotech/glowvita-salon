@@ -12,7 +12,7 @@ interface ConsolidatedSalesReportDialogProps {
 
 export const ConsolidatedSalesReportDialog = ({ isOpen, onClose }: ConsolidatedSalesReportDialogProps) => {
   const tableRef = useRef<HTMLDivElement>(null);
-  
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-7xl max-h-[80vh] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
@@ -21,7 +21,7 @@ export const ConsolidatedSalesReportDialog = ({ isOpen, onClose }: ConsolidatedS
           <DialogDescription>
             Complete overview of total platform revenue across vendors and suppliers.
             <div className="mt-2 p-2 bg-muted/50 rounded-md text-xs font-mono text-muted-foreground border border-border/50">
-              Formula: Total Business = Total Service Amount + Total Product Amount + Service Tax + Product Tax/GST + Product Platform Fee + Service Platform Fees + Subscription Amount + SMS Amount
+              Formula: Total Business = Total Service Amount + Total Product Amount + Service Tax + Product Tax/GST + Product Platform Fee + Service Platform Fees + Subscription Amount + SMS Amount − Discounts
             </div>
           </DialogDescription>
         </DialogHeader>

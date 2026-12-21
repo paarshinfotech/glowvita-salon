@@ -45,7 +45,7 @@ export const SellingServicesReportDialog = ({ isOpen, onClose }: SellingServices
           <DialogDescription>
             Overview of services sold and their performance metrics.
             <div className="mt-2 p-2 bg-muted/50 rounded-md text-xs font-mono text-muted-foreground border border-border/50">
-              Formula: Service Sales Total = Service Amount + Service Platform Fee + Service Tax
+              Formula: Service Sales Total = Service Amount + Service Platform Fee + Service Tax − Service Discount
             </div>
           </DialogDescription>
         </DialogHeader>

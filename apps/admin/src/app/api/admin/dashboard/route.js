@@ -55,6 +55,14 @@ export const GET = authMiddlewareAdmin(async (req) => {
 
     const range = getDateRange(filterType, filterValue);
     const appointmentDateMatch = range ? { date: { $gte: range.start, $lte: range.end } } : {};
+    const totalBookingsDateMatch = range
+      ? {
+          $or: [
+            { date: { $gte: range.start, $lte: range.end } },
+            { createdAt: { $gte: range.start, $lte: range.end } }
+          ]
+        }
+      : {};
     const generalDateMatch = range ? { createdAt: { $gte: range.start, $lte: range.end } } : {};
 
     // Regional Scoping for Admin
@@ -190,7 +198,7 @@ export const GET = authMiddlewareAdmin(async (req) => {
     const getTopEntityCount = async (Model) => {
       let query = {};
       const isGlobal = roleName === 'SUPER_ADMIN' || (roleName === 'STAFF' && (!assignedRegions || assignedRegions.length === 0));
-      
+
       if (isGlobal) {
         if (selectedRegionId) {
           query = { regionId: new mongoose.Types.ObjectId(selectedRegionId) };
@@ -218,7 +226,7 @@ export const GET = authMiddlewareAdmin(async (req) => {
     // 3. Bookings and Revenue
     const [totalBookingsAgg, completedBookingsAgg, cancelledBookingsAgg] = await Promise.all([
       AppointmentModel.aggregate([
-        ...(await runEntityAggregation(AppointmentModel, appointmentDateMatch)),
+        ...(await runEntityAggregation(AppointmentModel, totalBookingsDateMatch)),
         {
           $group: {
             _id: null,
@@ -238,7 +246,8 @@ export const GET = authMiddlewareAdmin(async (req) => {
             online: { $sum: { $cond: [{ $eq: ["$mode", "online"] }, 1, 0] } },
             offline: { $sum: { $cond: [{ $eq: ["$mode", "offline"] }, 1, 0] } },
             fees: { $sum: "$platformFee" },
-            gross: { $sum: "$totalAmount" }
+            gross: { $sum: { $ifNull: ["$amount", "$totalAmount"] } },
+            discounts: { $sum: { $max: [{ $ifNull: ["$discountAmount", 0] }, { $ifNull: ["$discount", 0] }] } }
           }
         }
       ]),
@@ -260,7 +269,7 @@ export const GET = authMiddlewareAdmin(async (req) => {
     const cancelledData = cancelledBookingsAgg[0] || { total: 0, online: 0, offline: 0 };
 
     const completedData = {
-      total: 0, online: 0, offline: 0, fees: 0, gross: 0,
+      total: 0, online: 0, offline: 0, fees: 0, gross: 0, discounts: 0,
       Vendor: { gross: 0, fees: 0 },
       Supplier: { gross: 0, fees: 0 }
     };
@@ -271,6 +280,7 @@ export const GET = authMiddlewareAdmin(async (req) => {
       completedData.offline += r.offline;
       completedData.fees += r.fees;
       completedData.gross += r.gross;
+      completedData.discounts += r.discounts || 0;
       if (completedData[r._id]) {
         completedData[r._id].gross = r.gross;
         completedData[r._id].fees = r.fees;
@@ -279,6 +289,7 @@ export const GET = authMiddlewareAdmin(async (req) => {
 
     const servicePlatformFees = completedData.fees;
     const serviceGrossAmount = completedData.gross;
+    const serviceDiscounts = completedData.discounts;
     const vendorServiceAmount = completedData.Vendor.gross;
     const supplierServiceAmount = completedData.Supplier.gross;
 
@@ -290,14 +301,14 @@ export const GET = authMiddlewareAdmin(async (req) => {
     const vendorProductAmount = productData.Vendor.sales;
     const supplierProductAmount = productData.Supplier.sales;
 
-    const subscriptionAmount = await calculateSubscriptionAmount(req, filterType, filterValue);
+    const subscriptionAmount = await calculateSubscriptionAmount(req, range);
     const subscriptionStats = await getSubscriptionStats(req);
     const smsAmount = await getSmsAmount(req, filterType, filterValue, selectedRegionId);
 
     const totalRevenue = servicePlatformFees + productPlatformFees + subscriptionAmount + smsAmount;
 
     // 4. Accurate Region-Wise Sales for Charts and Tables
-    const regionWiseSales = await getRegionWiseRevenueDetailed(req, allowedRegionIds, appointmentDateMatch, generalDateMatch);
+    const regionWiseSales = await getRegionWiseRevenueDetailed(req, allowedRegionIds, appointmentDateMatch, generalDateMatch, range);
 
     // 5. Top Performance
     const [servicesData, productsData] = await Promise.all([
@@ -332,6 +343,7 @@ export const GET = authMiddlewareAdmin(async (req) => {
     // 6. Get accurate financial totals from consolidated sales report (canonical source of truth)
     // The consolidated report uses the same sub-routes as the reports page and is guaranteed correct.
     let consolidatedFinancials = null;
+    let consolidatedCityWiseSales = null;
     try {
       const consolidatedSalesModule = await import('../reports/Financial-Reports/salesreport/route');
       const cUrl = new URL(req.url);
@@ -343,23 +355,27 @@ export const GET = authMiddlewareAdmin(async (req) => {
       const cJson = await cRes.json();
       if (cJson?.success && cJson.data?.aggregatedTotals) {
         consolidatedFinancials = cJson.data.aggregatedTotals;
+        if (Array.isArray(cJson.data.cityWiseSales)) {
+          consolidatedCityWiseSales = cJson.data.cityWiseSales;
+        }
       }
     } catch (e) {
       console.error('Failed to fetch consolidated financial summary for dashboard:', e);
     }
 
     // Resolve final values — consolidated report wins, direct aggregation is the fallback
-    const finalServiceAmount      = consolidatedFinancials?.totalServiceAmount    ?? serviceGrossAmount;
-    const finalProductAmount      = consolidatedFinancials?.totalProductAmount    ?? (productData.Vendor.sales + productData.Supplier.sales);
-    const finalServiceTax         = consolidatedFinancials?.totalServiceTax       ?? 0;
-    const finalProductTax         = consolidatedFinancials?.totalProductTax       ?? 0;
+    const finalServiceAmount = consolidatedFinancials?.totalServiceAmount ?? serviceGrossAmount;
+    const finalProductAmount = consolidatedFinancials?.totalProductAmount ?? (productData.Vendor.sales + productData.Supplier.sales);
+    const finalServiceTax = consolidatedFinancials?.totalServiceTax ?? 0;
+    const finalProductTax = consolidatedFinancials?.totalProductTax ?? 0;
     const finalProductPlatformFee = consolidatedFinancials?.totalProductPlatformFee ?? productPlatformFees;
-    const finalServicePlatformFees= consolidatedFinancials?.totalPlatformFees     ?? servicePlatformFees;
-    const finalSubscriptionAmount = consolidatedFinancials?.subscriptionAmount    ?? subscriptionAmount;
-    const finalSmsAmount          = consolidatedFinancials?.smsAmount             ?? smsAmount;
-    const finalTotalBusiness      = consolidatedFinancials?.totalBusiness ??
+    const finalServicePlatformFees = consolidatedFinancials?.totalPlatformFees ?? servicePlatformFees;
+    const finalSubscriptionAmount = consolidatedFinancials?.subscriptionAmount ?? subscriptionAmount;
+    const finalSmsAmount = consolidatedFinancials?.smsAmount ?? smsAmount;
+    const finalTotalDiscount = consolidatedFinancials?.totalDiscount ?? serviceDiscounts;
+    const finalTotalBusiness = consolidatedFinancials?.totalBusiness ??
       (finalServiceAmount + finalProductAmount + finalServiceTax + finalProductTax +
-       finalProductPlatformFee + finalServicePlatformFees + finalSubscriptionAmount + finalSmsAmount);
+        finalProductPlatformFee + finalServicePlatformFees + finalSubscriptionAmount + finalSmsAmount - finalTotalDiscount);
     const finalTotalRevenue = finalServicePlatformFees + finalProductPlatformFee + finalSubscriptionAmount + finalSmsAmount;
 
     return NextResponse.json({
@@ -370,12 +386,12 @@ export const GET = authMiddlewareAdmin(async (req) => {
           components: {
             servicePlatformFees: finalServicePlatformFees,
             productPlatformFees: finalProductPlatformFee,
-            subscriptionAmount:  finalSubscriptionAmount,
-            smsAmount:           finalSmsAmount
+            subscriptionAmount: finalSubscriptionAmount,
+            smsAmount: finalSmsAmount
           }
         },
         regionWiseSales,
-        cityWiseSales: regionWiseSales, // Legacy UI support
+        cityWiseSales: consolidatedCityWiseSales ?? regionWiseSales,
         totalBookings: {
           current: totalData.total,
           online: totalData.online,
@@ -385,33 +401,34 @@ export const GET = authMiddlewareAdmin(async (req) => {
           completedOffline: completedData.offline
         },
         totalCustomers: { current: totalCustomers },
-        totalVendors:   { current: totalVendors },
+        totalVendors: { current: totalVendors },
         totalSuppliers: { current: totalSuppliers },
-        totalDoctors:   { current: totalDoctors },
+        totalDoctors: { current: totalDoctors },
         cancelledBookings: {
           current: cancelledData.total,
-          online:  cancelledData.online,
+          online: cancelledData.online,
           offline: cancelledData.offline
         },
         services: servicesData?.services || [],
         products: productsData?.salesByProducts || [],
         // Financial summary (sourced from consolidated sales report)
-        totalBusiness:       finalTotalBusiness,
-        serviceAmount:       finalServiceAmount,
-        productAmount:       finalProductAmount,
-        serviceTax:          finalServiceTax,
-        productTax:          finalProductTax,
-        productPlatformFee:  finalProductPlatformFee,
+        totalBusiness: finalTotalBusiness,
+        serviceAmount: finalServiceAmount,
+        productAmount: finalProductAmount,
+        serviceTax: finalServiceTax,
+        productTax: finalProductTax,
+        productPlatformFee: finalProductPlatformFee,
         servicePlatformFees: finalServicePlatformFees,
-        subscriptionAmount:  finalSubscriptionAmount,
-        smsAmount:           finalSmsAmount,
+        subscriptionAmount: finalSubscriptionAmount,
+        smsAmount: finalSmsAmount,
+        totalDiscount: finalTotalDiscount,
         subscriptionStats,
         // Vendor / supplier breakdown (from direct aggregation)
         vendorServiceAmount,
         supplierServiceAmount,
         vendorProductAmount: productData.Vendor.sales,
         supplierProductAmount: productData.Supplier.sales,
-        vendorProductFees:   productData.Vendor.fees,
+        vendorProductFees: productData.Vendor.fees,
         supplierProductFees: productData.Supplier.fees,
         currentPeriod: filterType ? `${filterType}: ${filterValue}` : 'All time'
       }
@@ -423,7 +440,7 @@ export const GET = authMiddlewareAdmin(async (req) => {
   }
 }, ["SUPER_ADMIN", "REGIONAL_ADMIN", "STAFF"]);
 
-async function getRegionWiseRevenueDetailed(req, allowedRegionIds, appointmentDateMatch = {}, generalDateMatch = {}) {
+async function getRegionWiseRevenueDetailed(req, allowedRegionIds, appointmentDateMatch = {}, generalDateMatch = {}, range = null) {
   const AppointmentModel = (await import('@repo/lib/models/Appointment/Appointment.model')).default;
   const ClientOrderModel = (await import('@repo/lib/models/user/ClientOrder.model')).default;
   const RegionModel = (await import('@repo/lib/models/admin/Region')).default;
@@ -456,9 +473,10 @@ async function getRegionWiseRevenueDetailed(req, allowedRegionIds, appointmentDa
       {
         $group: {
           _id: "$rid",
-          totalServiceAmount: { $sum: "$totalAmount" },
+          totalServiceAmount: { $sum: { $ifNull: ["$amount", "$totalAmount"] } },
           servicePlatformFees: { $sum: "$platformFee" },
-          serviceTax: { $sum: "$serviceTax" }
+          serviceTax: { $sum: "$serviceTax" },
+          totalDiscount: { $sum: { $max: [{ $ifNull: ["$discountAmount", 0] }, { $ifNull: ["$discount", 0] }] } }
         }
       }
     ]),
@@ -494,7 +512,8 @@ async function getRegionWiseRevenueDetailed(req, allowedRegionIds, appointmentDa
         serviceTax: 0,
         productTax: 0,
         subscriptionAmount: 0,
-        smsAmount: 0
+        smsAmount: 0,
+        totalDiscount: 0
       };
     }
     return map[sid];
@@ -505,6 +524,7 @@ async function getRegionWiseRevenueDetailed(req, allowedRegionIds, appointmentDa
     entry.totalServiceAmount += s.totalServiceAmount || 0;
     entry.servicePlatformFees += s.servicePlatformFees || 0;
     entry.serviceTax += s.serviceTax || 0;
+    entry.totalDiscount += s.totalDiscount || 0;
   });
 
   productSales.forEach(s => {
@@ -530,6 +550,14 @@ async function getRegionWiseRevenueDetailed(req, allowedRegionIds, appointmentDa
     SupplierModel.find({ "subscription.plan": { $exists: true } }).populate('subscription.plan subscription.history.plan')
   ]);
 
+  const isInDateRange = (dateVal) => {
+    if (!range) return true;
+    if (!dateVal) return false;
+    const d = new Date(dateVal);
+    if (isNaN(d.getTime())) return false;
+    return d >= range.start && d <= range.end;
+  };
+
   const processRegionalSubs = (list) => {
     list.forEach(user => {
       const rid = user.regionId ? user.regionId.toString() : 'other';
@@ -537,7 +565,7 @@ async function getRegionWiseRevenueDetailed(req, allowedRegionIds, appointmentDa
       const sub = user.subscription;
 
       // 1. Current Plan (Paid only)
-      if (sub?.plan) {
+      if (sub?.plan && isInDateRange(sub.startDate)) {
         const price = (sub.plan.discountedPrice || sub.plan.price || 0);
         if (price > 0) {
           entry.subscriptionAmount += price;
@@ -546,12 +574,12 @@ async function getRegionWiseRevenueDetailed(req, allowedRegionIds, appointmentDa
 
       // 2. History (Paid only, skip active duplicates)
       (sub?.history || []).forEach(historyItem => {
-         if (historyItem.plan && historyItem.status !== 'Active') {
-            const hPrice = (historyItem.plan.discountedPrice || historyItem.plan.price || 0);
-            if (hPrice > 0) {
-              entry.subscriptionAmount += hPrice;
-            }
-         }
+        if (historyItem.plan && historyItem.status !== 'Active' && isInDateRange(historyItem.startDate)) {
+          const hPrice = (historyItem.plan.discountedPrice || historyItem.plan.price || 0);
+          if (hPrice > 0) {
+            entry.subscriptionAmount += hPrice;
+          }
+        }
       });
     });
   };
@@ -563,7 +591,7 @@ async function getRegionWiseRevenueDetailed(req, allowedRegionIds, appointmentDa
   const names = regions.reduce((acc, r) => ({ ...acc, [r._id.toString()]: r.name }), {});
 
   let result = Object.entries(map).map(([id, data]) => {
-    const totalRevenue = data.servicePlatformFees + data.productPlatformFees + data.subscriptionAmount + data.smsAmount;
+    const totalRevenue = data.servicePlatformFees + data.productPlatformFees + data.serviceTax + data.productTax + data.subscriptionAmount + data.smsAmount;
     return {
       regionId: id,
       regionName: names[id] || 'Other',
@@ -586,7 +614,25 @@ async function getSmsAmount(req, filterType, filterValue, selectedRegionId) {
     const marketingReportModule = await import('../reports/marketing-reports/campaigns/route');
     const url = new URL(req.url);
     url.pathname = '/api/admin/reports/marketing-reports/campaigns';
-    if (selectedRegionId) {
+    if (filterType && filterValue) {
+      let startDate = null;
+      let endDate = null;
+      if (filterType === 'day') {
+        startDate = filterValue;
+        endDate = filterValue;
+      } else if (filterType === 'month') {
+        startDate = `${filterValue}-01`;
+        const [y, m] = filterValue.split('-').map(Number);
+        const lastDay = new Date(y, m, 0).getDate();
+        endDate = `${filterValue}-${lastDay.toString().padStart(2, '0')}`;
+      } else if (filterType === 'year') {
+        startDate = `${filterValue}-01-01`;
+        endDate = `${filterValue}-12-31`;
+      }
+      if (startDate) url.searchParams.set('startDate', startDate);
+      if (endDate) url.searchParams.set('endDate', endDate);
+    }
+    if (selectedRegionId && selectedRegionId !== 'all') {
       url.searchParams.set('regionId', selectedRegionId);
     }
     const marketingReportRes = await marketingReportModule.GET(new Request(url.href, { headers: req.headers }));
@@ -599,7 +645,7 @@ async function getSmsAmount(req, filterType, filterValue, selectedRegionId) {
  * Refactored to use explicit strings above instead of generic dynamic imports to avoid Webpack warnings
  */
 
-async function calculateSubscriptionAmount(req, filterType, filterValue) {
+async function calculateSubscriptionAmount(req, range = null) {
   try {
     const VendorModel = (await import('@repo/lib/models/Vendor/Vendor.model')).default;
     const SupplierModel = (await import('@repo/lib/models/Vendor/Supplier.model')).default;
@@ -611,15 +657,11 @@ async function calculateSubscriptionAmount(req, filterType, filterValue) {
     ]);
 
     const filterDate = (subDate) => {
-      if (!filterType || !filterValue) return true;
+      if (!range) return true;
+      if (!subDate) return false;
       const d = new Date(subDate);
-      if (filterType === 'day') return d.toDateString() === new Date(filterValue).toDateString();
-      if (filterType === 'month') {
-        const [y, m] = filterValue.split('-').map(Number);
-        return d.getFullYear() === y && d.getMonth() === m - 1;
-      }
-      if (filterType === 'year') return d.getFullYear() === parseInt(filterValue);
-      return true;
+      if (isNaN(d.getTime())) return false;
+      return d >= range.start && d <= range.end;
     };
 
     const process = (list) => list.reduce((total, user) => {
@@ -636,22 +678,22 @@ async function calculateSubscriptionAmount(req, filterType, filterValue) {
 
       // 2. Historical Revenue (Paid + Deduplicated)
       (sub?.history || []).forEach(historyItem => {
-         // Skip Trials and Active duplicates
-         if (historyItem.plan && historyItem.status !== 'Active' && filterDate(historyItem.startDate)) {
-            const hPrice = (historyItem.plan.discountedPrice || historyItem.plan.price || 0);
-            if (hPrice > 0) {
-              userSubRevenue += hPrice;
-            }
-         }
+        // Skip Trials and Active duplicates
+        if (historyItem.plan && historyItem.status !== 'Active' && filterDate(historyItem.startDate)) {
+          const hPrice = (historyItem.plan.discountedPrice || historyItem.plan.price || 0);
+          if (hPrice > 0) {
+            userSubRevenue += hPrice;
+          }
+        }
       });
 
       return total + userSubRevenue;
     }, 0);
 
     return process(vendors) + process(suppliers);
-  } catch (e) { 
+  } catch (e) {
     console.error("Error calculating subscription amount:", e);
-    return 0; 
+    return 0;
   }
 }
 
@@ -667,7 +709,7 @@ async function getSubscriptionStats(req) {
     ]);
 
     const allBusinessUsers = [...vendors, ...suppliers];
-    
+
     // Helper to determine status (same logic as Management page)
     const getDerivedStatus = (status, endDate) => {
       if (!endDate) return status || 'Inactive';
@@ -675,7 +717,7 @@ async function getSubscriptionStats(req) {
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const expiryDate = new Date(endDate);
       const expiryDateNormalized = new Date(expiryDate.getFullYear(), expiryDate.getMonth(), expiryDate.getDate());
-      
+
       if (!isNaN(expiryDateNormalized.getTime()) && today > expiryDateNormalized) {
         return 'Expired';
       }
@@ -699,4 +741,4 @@ async function getSubscriptionStats(req) {
     console.error("Error getting subscription stats:", e);
     return { active: 0, inactive: 0 };
   }
-}
+}

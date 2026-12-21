@@ -19,24 +19,12 @@ import { Calendar } from "lucide-react";
 export default function AdminPage() {
   const [filterType, setFilterType] = useState<string>(''); // 'day', 'month', 'year', or ''
   const [filterValue, setFilterValue] = useState<string>(''); // specific date value
-  const debounceRef = useRef<NodeJS.Timeout | null>(null);
   const selectedRegion = useSelector(selectSelectedRegion);
 
   // Reset filter value when filter type changes
   useEffect(() => {
     setFilterValue('');
   }, [filterType]);
-
-  // Debounced refetch function
-  const debouncedRefetch = () => {
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current);
-    }
-
-    debounceRef.current = setTimeout(() => {
-      refetch();
-    }, 300); // 300ms debounce
-  };
 
   // Prepare query parameters
   const queryParams = useMemo(() => {
@@ -56,8 +44,9 @@ export default function AdminPage() {
     return params;
   }, [filterType, filterValue, selectedRegion]);
 
-  const { data: dashboardData, isLoading: isDashboardLoading, isError, error, refetch } = useGetAdminDashboardStatsQuery(
-    queryParams !== null ? queryParams : undefined
+  const { data: dashboardData, isLoading: isDashboardLoading, isFetching, isError, error, refetch } = useGetAdminDashboardStatsQuery(
+    queryParams !== null ? queryParams : undefined,
+    { skip: queryParams === null }
   );
 
   // Total Business — from Consolidated Sales Report aggregatedTotals.totalBusiness (source of truth)
@@ -76,9 +65,12 @@ export default function AdminPage() {
       (dashboardData?.smsAmount || 0);
   }, [dashboardData]);
 
+  // Show placeholder data when filter is selected but no value chosen
+  const showPlaceholder = Boolean(filterType && !filterValue);
+
   // Aggregate data for Business Breakdown Chart
   const businessBreakdownData = useMemo(() => {
-    if (!dashboardData) return {
+    if (!dashboardData || showPlaceholder) return {
       serviceAmount: 0,
       productAmount: 0,
       platformFees: 0,
@@ -88,17 +80,14 @@ export default function AdminPage() {
     };
 
     return {
-      serviceAmount: dashboardData.serviceAmount || 0,
+      serviceAmount: Math.max(0, (dashboardData.serviceAmount || 0) - (dashboardData.totalDiscount || 0)),
       productAmount: dashboardData.productAmount || 0,
       platformFees: (dashboardData.servicePlatformFees || 0) + (dashboardData.productPlatformFee || 0),
       taxes: (dashboardData.serviceTax || 0) + (dashboardData.productTax || 0),
       subscriptionAmount: dashboardData.subscriptionAmount || 0,
       smsAmount: dashboardData.smsAmount || 0
     };
-  }, [dashboardData]);
-
-  // Show placeholder data when filter is selected but no value chosen
-  const showPlaceholder = filterType && !filterValue;
+  }, [dashboardData, showPlaceholder]);
 
   // Combine loading states
   const isLoading = isDashboardLoading;
@@ -121,23 +110,13 @@ export default function AdminPage() {
   };
 
   const handleFilterValueChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const value = e.target.value;
-    setFilterValue(value);
-
-    // Auto-refetch when filter value changes (with debounce)
-    if (filterType && value) {
-      debouncedRefetch();
-    }
+    setFilterValue(e.target.value);
   };
 
   // Reset filters
   const resetFilters = () => {
     setFilterType('');
     setFilterValue('');
-    // Small delay to ensure state is updated before refetching
-    setTimeout(() => {
-      refetch();
-    }, 100);
   };
 
 
@@ -373,7 +352,7 @@ export default function AdminPage() {
                   {showPlaceholder ? "₹0.00" : formatCurrency(totalBusinessValue)}
                 </div>
                 <div className="text-[10px] text-secondary-foreground/70 mt-1 line-clamp-2">
-                  Total Service Amount + Total Product Amount + Service Tax + Product Tax/GST + Product Platform Fee + Service Platform Fees + Subscription Amount + SMS Amount
+                  Total Service Amount + Total Product Amount + Service Tax + Product Tax/GST + Product Platform Fee + Service Platform Fees + Subscription Amount + SMS Amount - Discounts
                 </div>
               </div>
               <div className="p-3 bg-primary/10 rounded-full shrink-0">
@@ -410,10 +389,10 @@ export default function AdminPage() {
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-secondary-foreground mb-1 truncate">Total Service Amount</p>
                 <div className="text-2xl font-bold text-secondary-foreground truncate">
-                  {showPlaceholder ? "₹0.00" : formatCurrency(dashboardData?.serviceAmount || 0)}
+                  {showPlaceholder ? "₹0.00" : formatCurrency(Math.max(0, (dashboardData?.serviceAmount || 0) - (dashboardData?.totalDiscount || 0)))}
                 </div>
                 <div className="flex flex-wrap text-xs text-secondary-foreground/70 mt-1 gap-x-3 gap-y-0.5">
-                  <span className="font-medium text-primary/80 shrink-0">Vendor: {showPlaceholder ? "₹0.00" : formatCurrency(dashboardData?.serviceAmount || 0)}</span>
+                  <span className="font-medium text-primary/80 shrink-0">Vendor: {showPlaceholder ? "₹0.00" : formatCurrency(Math.max(0, (dashboardData?.serviceAmount || 0) - (dashboardData?.totalDiscount || 0)))}</span>
                 </div>
               </div>
               <div className="p-3 bg-primary/10 rounded-full shrink-0">
@@ -640,7 +619,7 @@ export default function AdminPage() {
         <div className="lg:col-span-1">
           <CityWiseSalesTable
             data={dashboardData?.cityWiseSales || []}
-            isLoading={isLoading}
+            isLoading={isLoading || isFetching}
             filterType={filterType}
             filterValue={filterValue}
             className="h-full"
@@ -657,7 +636,7 @@ export default function AdminPage() {
               <div className="mt-4 space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-muted-foreground">Total Business Value:</span>
-                  <span className="font-bold text-foreground">{formatCurrency(totalBusinessValue)}</span>
+                  <span className="font-bold text-foreground">{showPlaceholder ? "₹0.00" : formatCurrency(totalBusinessValue)}</span>
                 </div>
               </div>
             </CardContent>

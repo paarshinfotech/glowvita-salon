@@ -94,11 +94,18 @@ export const GET = authMiddlewareAdmin(async (req) => {
     let vendorsWithSubscriptions = [];
     let suppliersWithSubscriptions = [];
 
+    const subscriptionMatch = {
+      $or: [
+        { "subscription.plan": { $exists: true, $ne: null } },
+        { "subscription.history.0": { $exists: true } }
+      ]
+    };
+
     if (userTypeFilter === 'all' || userTypeFilter === 'vendor') {
       const regionQuery = buildRegionQueryFromRequest(req);
       vendorsWithSubscriptions = await VendorModel.find({
         ...regionQuery,
-        "subscription.plan": { $exists: true, $ne: null }
+        ...subscriptionMatch
       }).populate([
         { path: 'subscription.plan', model: 'SubscriptionPlan' },
         { path: 'subscription.history.plan', model: 'SubscriptionPlan' }
@@ -111,7 +118,7 @@ export const GET = authMiddlewareAdmin(async (req) => {
       const regionQuery = buildRegionQueryFromRequest(req);
       suppliersWithSubscriptions = await SupplierModel.find({
         ...regionQuery,
-        "subscription.plan": { $exists: true, $ne: null }
+        ...subscriptionMatch
       }).populate([
         { path: 'subscription.plan', model: 'SubscriptionPlan' },
         { path: 'subscription.history.plan', model: 'SubscriptionPlan' }
@@ -124,7 +131,7 @@ export const GET = authMiddlewareAdmin(async (req) => {
       const regionQuery = buildRegionQueryFromRequest(req);
       doctorsWithSubscriptions = await DoctorModel.find({
         ...regionQuery,
-        "subscription.plan": { $exists: true, $ne: null }
+        ...subscriptionMatch
       }).populate([
         { path: 'subscription.plan', model: 'SubscriptionPlan' },
         { path: 'subscription.history.plan', model: 'SubscriptionPlan' }
@@ -160,23 +167,24 @@ export const GET = authMiddlewareAdmin(async (req) => {
         .filter(user => user.subscription && (user.subscription.plan || (user.subscription.history && user.subscription.history.length > 0)))
         .map(user => {
           const sub = user.subscription;
-          const plan = sub.plan;
+          const historyList = Array.isArray(sub.history) ? sub.history : [];
+          const fallbackHistoryPlan = [...historyList].reverse().find(h => h.plan && typeof h.plan === 'object')?.plan;
+          const plan = (sub.plan && typeof sub.plan === 'object') ? sub.plan : fallbackHistoryPlan;
 
-          if (!plan) return null;
-
-          const derivedStatus = getDerivedStatus(sub.status || plan.status, sub.endDate);
-          const price = plan.discountedPrice || plan.price || 0;
+          const derivedStatus = getDerivedStatus(sub.status || plan?.status, sub.endDate);
+          const price = plan ? (plan.discountedPrice || plan.price || 0) : 0;
+          const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ');
 
           return {
-            purchaseDate: sub.startDate,
-            vendor: user.businessName || user.shopName || user.name || 'N/A',
+            purchaseDate: sub.purchaseDate || sub.startDate,
+            vendor: user.businessName || user.shopName || user.name || fullName || 'N/A',
             city: user.city || 'N/A',
-            subscription: plan.name,
+            subscription: plan?.name || 'Unknown Plan',
             startDate: sub.startDate,
             endDate: sub.endDate,
             price: price,
             planStatus: derivedStatus,
-            paymentMode: 'Online',
+            paymentMode: sub.paymentMode || sub.paymentMethod || 'Online',
             userType: userType,
             type: userType,
             vendorId: user._id,
@@ -202,11 +210,65 @@ export const GET = authMiddlewareAdmin(async (req) => {
       : [];
 
     // Combine all unique vendor records
-    const allSubscriptions = [
+    let allSubscriptions = [
       ...vendorSubscriptions,
       ...supplierSubscriptions,
       ...doctorSubscriptions
     ];
+
+    // Apply query filters (date range, city, businessName, planStatus)
+    const hasDateRange = Boolean((startDateParam && endDateParam) || (filterType && filterValue));
+    let filterStartDate = null;
+    let filterEndDate = null;
+    if (hasDateRange) {
+      if (startDateParam && endDateParam) {
+        filterStartDate = new Date(startDateParam);
+        filterStartDate.setHours(0, 0, 0, 0);
+        filterEndDate = new Date(endDateParam);
+        filterEndDate.setHours(23, 59, 59, 999);
+      } else if (dateFilter?.createdAt) {
+        filterStartDate = dateFilter.createdAt.$gte;
+        filterEndDate = dateFilter.createdAt.$lte;
+      }
+    }
+
+    if (filterStartDate && filterEndDate && !isNaN(filterStartDate.getTime()) && !isNaN(filterEndDate.getTime())) {
+      const inRange = (d) => {
+        if (!d) return false;
+        const dt = new Date(d);
+        return !isNaN(dt.getTime()) && dt >= filterStartDate && dt <= filterEndDate;
+      };
+      allSubscriptions = allSubscriptions.filter((sub) => {
+        if (inRange(sub.purchaseDate || sub.startDate)) return true;
+        return Array.isArray(sub.rawSubscription?.history) &&
+          sub.rawSubscription.history.some((h) => inRange(h.purchaseDate || h.startDate));
+      });
+    }
+
+    if (city && city !== 'all') {
+      const targetCity = city.trim().toLowerCase();
+      allSubscriptions = allSubscriptions.filter(
+        (sub) => (sub.city || '').trim().toLowerCase() === targetCity
+      );
+    }
+
+    if (businessName && businessName !== 'all') {
+      const targetName = businessName.trim().toLowerCase();
+      allSubscriptions = allSubscriptions.filter(
+        (sub) => (sub.vendor || '').trim().toLowerCase() === targetName
+      );
+    }
+
+    if (planStatus && planStatus !== 'all') {
+      const targetStatus = planStatus.trim().toLowerCase();
+      allSubscriptions = allSubscriptions.filter((sub) => {
+        if ((sub.planStatus || '').trim().toLowerCase() === targetStatus) return true;
+        return Array.isArray(sub.rawSubscription?.history) &&
+          sub.rawSubscription.history.some(
+            (h) => getDerivedStatus(h.status, h.endDate).toLowerCase() === targetStatus
+          );
+      });
+    }
 
     // Sort by purchase date (newest first)
     allSubscriptions.sort((a, b) => new Date(b.purchaseDate) - new Date(a.purchaseDate));

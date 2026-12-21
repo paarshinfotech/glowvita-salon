@@ -69,7 +69,7 @@ export function AppointmentDetailCard({ appointment, onEdit, onDelete, onPayment
   const totalAmount = (appointment as any).finalAmount ?? appointment.totalAmount ?? appointment.amount ?? 0;
   const paidAmount = (appointment as any).amountPaid ?? (appointment as any).payment?.paid ?? 0;
   const remainingAmount = Math.max(0, Number(totalAmount) - Number(paidAmount));
-  const discountAmount = (appointment as any).discountAmount ?? 0;
+  const discountAmount = Number((appointment as any).discountAmount ?? (appointment as any).discount ?? 0) || 0;
   const couponCode = (appointment as any).couponCode ?? '';
   const serviceTax = (appointment as any).serviceTax ?? 0;
   const platformFee = (appointment as any).platformFee ?? 0;
@@ -176,33 +176,43 @@ export function AppointmentDetailCard({ appointment, onEdit, onDelete, onPayment
             };
           })
         ]
-        : appointment.serviceItems?.length ? (appointment.serviceItems as any[]).flatMap(item => [
-          {
-            name: item.serviceName,
-            price: item.amount,
-            quantity: 1,
-            totalPrice: item.amount,
-            discount: 0,
-            staff: item.staffName,
-            duration: item.duration,
-            type: 'service'
-          },
-          ...(Array.isArray(item.addOns) ? item.addOns.map((addOn: any) => ({
-            name: `${addOn.name} (Add-on)`,
-            price: addOn.price,
-            quantity: 1,
-            totalPrice: addOn.price,
-            discount: 0,
-            duration: addOn.duration,
-            type: 'addon'
-          })) : [])
-        ]) : [
+        : appointment.serviceItems?.length ? (() => {
+          const serviceItemsArr = appointment.serviceItems as any[];
+          const totalMultiBase = serviceItemsArr.reduce((s, i) => s + (Number(i.amount) || 0), 0);
+          return serviceItemsArr.flatMap(item => {
+            const itemAmount = Number(item.amount) || 0;
+            const allocatedDiscount = totalMultiBase > 0
+              ? Number(((discountAmount * itemAmount) / totalMultiBase).toFixed(2))
+              : 0;
+            return [
+              {
+                name: item.serviceName,
+                price: item.amount,
+                quantity: 1,
+                totalPrice: item.amount,
+                discount: allocatedDiscount,
+                staff: item.staffName,
+                duration: item.duration,
+                type: 'service'
+              },
+              ...(Array.isArray(item.addOns) ? item.addOns.map((addOn: any) => ({
+                name: `${addOn.name} (Add-on)`,
+                price: addOn.price,
+                quantity: 1,
+                totalPrice: addOn.price,
+                discount: 0,
+                duration: addOn.duration,
+                type: 'addon'
+              })) : [])
+            ];
+          });
+        })() : [
           {
             name: appointment.serviceName,
             price: appointment.amount,
             quantity: 1,
             totalPrice: appointment.amount,
-            discount: (appointment as any).discountAmount || 0,
+            discount: discountAmount,
             staff: appointment.staffName,
             duration: appointment.duration,
             type: 'service'

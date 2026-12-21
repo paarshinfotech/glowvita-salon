@@ -152,13 +152,14 @@ export const GET = authMiddlewareAdmin(async (req) => {
               $project: {
                 serviceName: "$serviceName",
                 service: "$service",
-                amount: "$totalAmount",
+                amount: { $ifNull: ["$amount", "$totalAmount"] },
                 vendorId: "$vendorId",
                 mode: "$mode",
                 vendorCity: "$vendorInfo.city", // Add vendor city
                 vendorName: "$vendorInfo.businessName", // Add vendor name
                 platformFee: "$platformFee",
                 serviceTax: "$serviceTax",
+                discount: { $max: [{ $ifNull: ["$discountAmount", 0] }, { $ifNull: ["$discount", 0] }] },
                 totalAmount: "$totalAmount",
                 // Include service items for multi-service handling
                 serviceItems: "$serviceItems",
@@ -200,6 +201,7 @@ export const GET = authMiddlewareAdmin(async (req) => {
                 vendorName: "$vendorInfo.businessName", // Add vendor name
                 platformFee: "$platformFee",
                 serviceTax: "$serviceTax",
+                discount: { $max: [{ $ifNull: ["$discountAmount", 0] }, { $ifNull: ["$discount", 0] }] },
                 totalAmount: "$totalAmount",
                 actualTotalServiceAmount: "$actualTotalServiceAmount",
                 // Include service items for multi-service handling
@@ -304,6 +306,39 @@ export const GET = authMiddlewareAdmin(async (req) => {
                 }
               }
             }
+          },
+          totalDiscount: {
+            $reduce: {
+              input: "$appointments",
+              initialValue: 0,
+              in: {
+                $cond: {
+                  if: { $eq: ["$$this.isMultiService", true] },
+                  then: {
+                    // For multi-service, distribute discount proportionally without changing tax or platform fees
+                    $add: [
+                      "$$value",
+                      {
+                        $cond: {
+                          if: { $gt: ["$$this.actualTotalServiceAmount", 0] },
+                          then: {
+                            $multiply: [
+                              { $ifNull: ["$$this.discount", 0] },
+                              { $divide: [{ $ifNull: ["$$this.amount", 0] }, "$$this.actualTotalServiceAmount"] }
+                            ]
+                          },
+                          else: 0
+                        }
+                      }
+                    ]
+                  },
+                  else: {
+                    // For single-service, use the full discount
+                    $add: ["$$value", { $ifNull: ["$$this.discount", 0] }]
+                  }
+                }
+              }
+            }
           }
         }
       },
@@ -316,26 +351,37 @@ export const GET = authMiddlewareAdmin(async (req) => {
     let servicesUsage = await AppointmentModel.aggregate(servicesUsagePipeline);
 
 
-    // Format data as requested: Service, Vendor, Total Service Amount (₹), Items Sold, Platform Fee, Service Tax
+    // Format data as requested: Service, Vendor, Total Service Amount (₹), Items Sold, Platform Fee, Service Tax, Discount
     const formattedData = servicesUsage
       .filter(service => {
         // Filter out records with invalid vendor names
         const vendorName = service.vendorName || '';
         return vendorName && vendorName.toLowerCase() !== 'vendor' && vendorName.trim() !== '' && vendorName.toLowerCase() !== 'unknown vendor';
       })
-      .map(service => ({
-        service: service.name,
-        vendor: service.vendorName,
-        city: service.vendorCity || 'Unknown City',
-        totalServiceAmount: `₹${service.totalRevenue.toFixed(2)}`,
-        rawTotalServiceAmount: service.totalRevenue,
-        itemsSold: service.totalBookings,
-        platformFee: service.totalPlatformFee ? `₹${service.totalPlatformFee.toFixed(2)}` : null,
-        rawPlatformFee: service.totalPlatformFee || 0,
-        serviceTax: service.totalServiceTax ? `₹${service.totalServiceTax.toFixed(2)}` : null,
-        rawServiceTax: service.totalServiceTax || 0,
+      .map(service => {
+        const rawServiceAmount = service.totalRevenue || 0;
+        const rawPlatformFee = service.totalPlatformFee || 0;
+        const rawServiceTax = service.totalServiceTax || 0;
+        const rawServiceDiscount = service.totalDiscount || 0;
+        const rawServiceSalesTotal = rawServiceAmount + rawPlatformFee + rawServiceTax - rawServiceDiscount;
 
-      }));
+        return {
+          service: service.name,
+          vendor: service.vendorName,
+          city: service.vendorCity || 'Unknown City',
+          totalServiceAmount: `₹${rawServiceAmount.toFixed(2)}`,
+          rawTotalServiceAmount: rawServiceAmount,
+          itemsSold: service.totalBookings,
+          platformFee: rawPlatformFee ? `₹${rawPlatformFee.toFixed(2)}` : null,
+          rawPlatformFee,
+          serviceTax: rawServiceTax ? `₹${rawServiceTax.toFixed(2)}` : null,
+          rawServiceTax,
+          serviceDiscount: rawServiceDiscount ? `₹${rawServiceDiscount.toFixed(2)}` : '₹0.00',
+          rawServiceDiscount,
+          serviceSalesTotal: `₹${rawServiceSalesTotal.toFixed(2)}`,
+          rawServiceSalesTotal,
+        };
+      });
 
 
     // Get all services without pagination for accurate vendor count
@@ -393,13 +439,14 @@ export const GET = authMiddlewareAdmin(async (req) => {
               $project: {
                 serviceName: "$serviceName",
                 service: "$service",
-                amount: "$totalAmount",
+                amount: { $ifNull: ["$amount", "$totalAmount"] },
                 vendorId: "$vendorId",
                 mode: "$mode",
                 vendorCity: "$vendorInfo.city", // Add vendor city
                 vendorName: "$vendorInfo.businessName", // Add vendor name
                 platformFee: "$platformFee",
                 serviceTax: "$serviceTax",
+                discount: { $max: [{ $ifNull: ["$discountAmount", 0] }, { $ifNull: ["$discount", 0] }] },
                 totalAmount: "$totalAmount",
                 // Include service items for multi-service handling
                 serviceItems: "$serviceItems",
@@ -442,6 +489,7 @@ export const GET = authMiddlewareAdmin(async (req) => {
                 vendorName: "$vendorInfo.businessName", // Add vendor name
                 platformFee: "$platformFee",
                 serviceTax: "$serviceTax",
+                discount: { $max: [{ $ifNull: ["$discountAmount", 0] }, { $ifNull: ["$discount", 0] }] },
                 totalAmount: "$totalAmount",
                 actualTotalServiceAmount: "$actualTotalServiceAmount",
                 // Include service items for multi-service handling
@@ -544,6 +592,39 @@ export const GET = authMiddlewareAdmin(async (req) => {
                   else: {
                     // For single-service, use the full service tax
                     $add: ["$$value", { $ifNull: ["$$this.serviceTax", 0] }]
+                  }
+                }
+              }
+            }
+          },
+          totalDiscount: {
+            $reduce: {
+              input: "$appointments",
+              initialValue: 0,
+              in: {
+                $cond: {
+                  if: { $eq: ["$$this.isMultiService", true] },
+                  then: {
+                    // For multi-service, distribute discount proportionally without changing tax or platform fees
+                    $add: [
+                      "$$value",
+                      {
+                        $cond: {
+                          if: { $gt: ["$$this.actualTotalServiceAmount", 0] },
+                          then: {
+                            $multiply: [
+                              { $ifNull: ["$$this.discount", 0] },
+                              { $divide: [{ $ifNull: ["$$this.amount", 0] }, "$$this.actualTotalServiceAmount"] }
+                            ]
+                          },
+                          else: 0
+                        }
+                      }
+                    ]
+                  },
+                  else: {
+                    // For single-service, use the full discount
+                    $add: ["$$value", { $ifNull: ["$$this.discount", 0] }]
                   }
                 }
               }
@@ -720,6 +801,7 @@ export const GET = authMiddlewareAdmin(async (req) => {
       totals.totalItemsSold += service.totalBookings || 0;
       totals.totalPlatformFee += service.totalPlatformFee || 0;
       totals.totalServiceTax += service.totalServiceTax || 0;
+      totals.totalDiscount += service.totalDiscount || 0;
 
       if (service.providerType === 'Vendor') {
         totals.vendorServiceAmount += service.totalRevenue || 0;
@@ -735,10 +817,11 @@ export const GET = authMiddlewareAdmin(async (req) => {
       totalItemsSold: 0,
       totalPlatformFee: 0,
       totalServiceTax: 0,
+      totalDiscount: 0,
     });
 
-    // Calculate total business (Total Service Amount + Platform Fee + Service Tax)
-    aggregatedTotals.totalBusiness = aggregatedTotals.totalServiceAmount + aggregatedTotals.totalPlatformFee + aggregatedTotals.totalServiceTax;
+    // Calculate Service Sales Total = Service Amount + Service Platform Fee + Service Tax - Service Discount
+    aggregatedTotals.totalBusiness = aggregatedTotals.totalServiceAmount + aggregatedTotals.totalPlatformFee + aggregatedTotals.totalServiceTax - aggregatedTotals.totalDiscount;
     aggregatedTotals.totalBusinessFormatted = `₹${aggregatedTotals.totalBusiness.toFixed(2)}`;
 
     return NextResponse.json({
@@ -758,6 +841,7 @@ export const GET = authMiddlewareAdmin(async (req) => {
           supplierServiceAmountFormatted: `₹${aggregatedTotals.supplierServiceAmount.toFixed(2)}`,
           totalPlatformFeeFormatted: aggregatedTotals.totalPlatformFee > 0 ? `₹${aggregatedTotals.totalPlatformFee.toFixed(2)}` : null,
           totalServiceTaxFormatted: aggregatedTotals.totalServiceTax > 0 ? `₹${aggregatedTotals.totalServiceTax.toFixed(2)}` : null,
+          totalDiscountFormatted: `₹${aggregatedTotals.totalDiscount.toFixed(2)}`,
         }, // Add aggregated totals to the response
         currentPage: page,
         totalPages: Math.ceil(totalServices / limit),

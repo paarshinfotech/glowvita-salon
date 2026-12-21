@@ -97,12 +97,14 @@ export const ConsolidatedSalesReportTable = () => {
                 <TableHead>Service Platform Fees (₹)</TableHead>
                 <TableHead>Subscription Amount (₹)</TableHead>
                 <TableHead>SMS Amount (₹)</TableHead>
+                <TableHead>Discounts (₹)</TableHead>
                 <TableHead>Total Business (₹)</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {[...Array(5)].map((_, index) => (
                 <TableRow key={index}>
+                  <TableCell><Skeleton className="h-4 w-full" /></TableCell>
                   <TableCell><Skeleton className="h-4 w-full" /></TableCell>
                   <TableCell><Skeleton className="h-4 w-full" /></TableCell>
                   <TableCell><Skeleton className="h-4 w-full" /></TableCell>
@@ -214,12 +216,13 @@ export const ConsolidatedSalesReportTable = () => {
                 <TableHead>Service Platform Fees (₹)</TableHead>
                 <TableHead>Subscription Amount (₹)</TableHead>
                 <TableHead>SMS Amount (₹)</TableHead>
+                <TableHead>Discounts (₹)</TableHead>
                 <TableHead>Total Business (₹)</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               <TableRow>
-                <TableCell colSpan={12} className="text-center text-muted-foreground py-8">
+                <TableCell colSpan={13} className="text-center text-muted-foreground py-8">
                   No consolidated sales report data available.
                 </TableCell>
               </TableRow>
@@ -379,6 +382,17 @@ export const ConsolidatedSalesReportTable = () => {
             </div>
           </CardContent>
         </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Discounts</CardTitle>
+            <IndianRupee className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-red-600">
+              ₹{(data?.aggregatedTotals?.totalDiscount || 0).toFixed(2)}
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       <div ref={tableRef} className="overflow-x-auto no-scrollbar rounded-md border">
@@ -396,6 +410,7 @@ export const ConsolidatedSalesReportTable = () => {
               <TableHead>Service Platform Fees (₹)</TableHead>
               <TableHead>Subscription Amount (₹)</TableHead>
               <TableHead>SMS Amount (₹)</TableHead>
+              <TableHead>Discounts (₹)</TableHead>
               <TableHead>Total Business (₹)</TableHead>
             </TableRow>
           </TableHeader>
@@ -409,8 +424,9 @@ export const ConsolidatedSalesReportTable = () => {
               const servicePlatformFees = vendor["Service Platform Fees (₹)"] !== '-' ? parseFloat(vendor["Service Platform Fees (₹)"]?.toString().replace(/[₹,]/g, '')) || 0 : 0;
               const subscriptionAmount = parseFloat(vendor["Subscription Amount (₹)"]?.toString().replace(/[₹,]/g, '')) || 0;
               const smsAmount = parseFloat(vendor["SMS Amount (₹)"]?.toString().replace(/[₹,]/g, '')) || 0;
+              const discount = parseFloat(vendor["Discounts (₹)"]?.toString().replace(/[₹,]/g, '')) || 0;
 
-              const totalBusiness = serviceAmount + productAmount + serviceTax + productTax + productPlatformFee + servicePlatformFees + subscriptionAmount + smsAmount;
+              const totalBusiness = serviceAmount + productAmount + serviceTax + productTax + productPlatformFee + servicePlatformFees + subscriptionAmount + smsAmount - discount;
 
               return (
                 <TableRow key={startIndex + index}>
@@ -425,6 +441,7 @@ export const ConsolidatedSalesReportTable = () => {
                   <TableCell>{vendor["Service Platform Fees (₹)"]}</TableCell>
                   <TableCell>{vendor["Subscription Amount (₹)"]}</TableCell>
                   <TableCell>{vendor["SMS Amount (₹)"]}</TableCell>
+                  <TableCell className="text-red-600">{vendor["Discounts (₹)"] || '₹0.00'}</TableCell>
                   <TableCell>₹{totalBusiness.toFixed(2)}</TableCell>
                 </TableRow>
               )
@@ -473,6 +490,11 @@ export const ConsolidatedSalesReportTable = () => {
                   const numericValue = typeof rawValue === 'number' ? rawValue : parseFloat(rawValue.toString().replace(/[₹,]/g, '')) || 0;
                   return sum + numericValue;
                 }, 0).toFixed(2)}</TableCell>
+                <TableCell className="text-red-600">₹{paginatedData.reduce((sum: number, item: any) => {
+                  const rawValue = item["Discounts (₹)"] || '0';
+                  const numericValue = typeof rawValue === 'number' ? rawValue : parseFloat(rawValue.toString().replace(/[₹,]/g, '')) || 0;
+                  return sum + numericValue;
+                }, 0).toFixed(2)}</TableCell>
                 <TableCell>₹{paginatedData.reduce((sum: number, item: any) => {
                   const serviceAmount = parseFloat(item["Total Service Amount (₹)"]?.toString().replace(/[₹,]/g, '')) || 0;
                   const productAmount = parseFloat(item["Total Product Amount (₹)"]?.toString().replace(/[₹,]/g, '')) || 0;
@@ -482,8 +504,9 @@ export const ConsolidatedSalesReportTable = () => {
                   const servicePlatformFees = item["Service Platform Fees (₹)"] !== '-' ? parseFloat(item["Service Platform Fees (₹)"]?.toString().replace(/[₹,]/g, '')) || 0 : 0;
                   const subscriptionAmount = parseFloat(item["Subscription Amount (₹)"]?.toString().replace(/[₹,]/g, '')) || 0;
                   const smsAmount = parseFloat(item["SMS Amount (₹)"]?.toString().replace(/[₹,]/g, '')) || 0;
+                  const discount = parseFloat(item["Discounts (₹)"]?.toString().replace(/[₹,]/g, '')) || 0;
 
-                  const totalBusiness = serviceAmount + productAmount + serviceTax + productTax + productPlatformFee + servicePlatformFees + subscriptionAmount + smsAmount;
+                  const totalBusiness = serviceAmount + productAmount + serviceTax + productTax + productPlatformFee + servicePlatformFees + subscriptionAmount + smsAmount - discount;
                   return sum + totalBusiness;
                 }, 0).toFixed(2)}</TableCell>
               </TableRow>
