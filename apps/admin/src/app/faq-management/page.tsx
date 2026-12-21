@@ -24,6 +24,7 @@ type FAQ = {
   question: string;
   answer: string;
   category: string;
+  platform?: 'web' | 'crm';
   visible: boolean;
 };
 
@@ -56,6 +57,7 @@ export default function FaqManagementPage() {
     question: '',
     answer: '',
     category: '',
+    platform: 'web',
     visible: true 
   });
   
@@ -153,6 +155,7 @@ export default function FaqManagementPage() {
                     <TableHead><Skeleton className="h-4 w-20" /></TableHead>
                     <TableHead><Skeleton className="h-4 w-24" /></TableHead>
                     <TableHead><Skeleton className="h-4 w-16" /></TableHead>
+                    <TableHead><Skeleton className="h-4 w-16" /></TableHead>
                     <TableHead className="text-right"><Skeleton className="h-4 w-16 ml-auto" /></TableHead>
                   </TableRow>
                 </TableHeader>
@@ -222,6 +225,7 @@ export default function FaqManagementPage() {
                   <TableHead>Question</TableHead>
                   <TableHead>Answer</TableHead>
                   <TableHead>Category</TableHead>
+                  <TableHead>Platform</TableHead>
                   <TableHead>Description</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
@@ -230,7 +234,7 @@ export default function FaqManagementPage() {
               <TableBody>
                 {faqs.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                    <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
                       No FAQs found. Add your first FAQ to get started.
                     </TableCell>
                   </TableRow>
@@ -251,6 +255,17 @@ export default function FaqManagementPage() {
                         <TableCell>
                           <span className="px-2 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 w-fit">
                             {faq.category || 'Uncategorized'}
+                          </span>
+                        </TableCell>
+                        <TableCell>
+                          <span
+                            className={`px-2 py-1 rounded-full text-xs font-semibold uppercase ${
+                              faq.platform === 'crm'
+                                ? 'bg-purple-100 text-purple-800'
+                                : 'bg-indigo-100 text-indigo-800'
+                            }`}
+                          >
+                            {faq.platform === 'crm' ? 'CRM' : 'Web'}
                           </span>
                         </TableCell>
                         <TableCell className="max-w-sm">
@@ -344,6 +359,21 @@ export default function FaqManagementPage() {
               />
             </div>
             <div className="grid gap-2">
+              <Label htmlFor="platform">Platform *</Label>
+              <Select
+                value={newFaq.platform || 'web'}
+                onValueChange={(value: 'web' | 'crm') => setNewFaq({ ...newFaq, platform: value })}
+              >
+                <SelectTrigger id="platform" className="w-full">
+                  <SelectValue placeholder="Select platform" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="web">Web</SelectItem>
+                  <SelectItem value="crm">CRM</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid gap-2">
               <Label htmlFor="category">Category</Label>
               <Select
                 value={newFaq.category}
@@ -386,7 +416,7 @@ export default function FaqManagementPage() {
               variant="secondary" 
               onClick={() => {
                 setIsNewModalOpen(false);
-                setNewFaq({ question: '', answer: '', category: '', visible: true });
+                setNewFaq({ question: '', answer: '', category: '', platform: 'web', visible: true });
               }}
             >
               Cancel
@@ -395,13 +425,14 @@ export default function FaqManagementPage() {
               type="button"
               disabled={isFaqsLoading}
               onClick={async () => {
-                if (newFaq.question && newFaq.answer && newFaq.category) {
+                if (newFaq.question && newFaq.answer && newFaq.category && newFaq.platform) {
                   try {
                     const newFaqData = {
                       question: newFaq.question,
                       answer: newFaq.answer,
                       category: newFaq.category,
                       categoryDescription: newFaq.categoryDescription,
+                      platform: newFaq.platform,
                       visible: true
                     };
                     
@@ -409,7 +440,7 @@ export default function FaqManagementPage() {
                     toast.success("FAQ added successfully!");
                     refetch();
                     setIsNewModalOpen(false);
-                    setNewFaq({ question: '', answer: '', category: '', visible: true });
+                    setNewFaq({ question: '', answer: '', category: '', platform: 'web', visible: true });
                   } catch (err: any) {
                     console.error("Failed to save FAQ:", err);
                   }
@@ -455,6 +486,23 @@ export default function FaqManagementPage() {
                   }
                   placeholder="Enter the answer"
                 />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="edit-platform">Platform *</Label>
+                <Select
+                  value={selectedFaq.platform || 'web'}
+                  onValueChange={(value: 'web' | 'crm') =>
+                    setSelectedFaq({ ...selectedFaq, platform: value })
+                  }
+                >
+                  <SelectTrigger id="edit-platform" className="w-full">
+                    <SelectValue placeholder="Select platform" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="web">Web</SelectItem>
+                    <SelectItem value="crm">CRM</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="edit-category">Category</Label>
@@ -531,12 +579,21 @@ export default function FaqManagementPage() {
                 if (selectedFaq) {
                   try {
                     const originalFaq = faqs.find((f: FAQ) => f._id === selectedFaq._id);
-                    if (originalFaq && (selectedFaq.question !== originalFaq.question || selectedFaq.answer !== originalFaq.answer || selectedFaq.category !== originalFaq.category)) {
+                    const nextPlatform = selectedFaq.platform || 'web';
+                    const origPlatform = originalFaq?.platform || 'web';
+                    if (
+                      originalFaq &&
+                      (selectedFaq.question !== originalFaq.question ||
+                        selectedFaq.answer !== originalFaq.answer ||
+                        selectedFaq.category !== originalFaq.category ||
+                        nextPlatform !== origPlatform)
+                    ) {
                       await updateFaqItem({
-                          id: selectedFaq._id,
-                          question: selectedFaq.question,
-                          answer: selectedFaq.answer,
-                          category: selectedFaq.category
+                        id: selectedFaq._id,
+                        question: selectedFaq.question,
+                        answer: selectedFaq.answer,
+                        category: selectedFaq.category,
+                        platform: nextPlatform
                       }).unwrap();
                       toast.success("FAQ updated successfully!");
                       refetch();
@@ -572,6 +629,18 @@ export default function FaqManagementPage() {
               <div>
                 <h4 className="font-semibold text-muted-foreground">Answer</h4>
                 <p className="text-sm mt-1 p-3 bg-gray-50 rounded-md">{selectedFaq.answer}</p>
+              </div>
+              <div className="space-y-2">
+                <h4 className="font-semibold text-muted-foreground">Platform</h4>
+                <span
+                  className={`inline-block px-2 py-1 rounded-full text-xs font-semibold uppercase ${
+                    selectedFaq.platform === 'crm'
+                      ? 'bg-purple-100 text-purple-800'
+                      : 'bg-indigo-100 text-indigo-800'
+                  }`}
+                >
+                  {selectedFaq.platform === 'crm' ? 'CRM' : 'Web'}
+                </span>
               </div>
               <div className="space-y-2">
                 <h4 className="font-semibold text-muted-foreground">Category</h4>

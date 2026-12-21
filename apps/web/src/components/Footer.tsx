@@ -44,6 +44,10 @@ export function Footer() {
                 <span className="w-1 h-1 rounded-full bg-white"></span>
                 <Link href="/contact" className="hover:underline transition-all duration-200">Reach Us</Link>
               </li>
+              <li className="flex items-center gap-2 group">
+                <span className="w-1 h-1 rounded-full bg-white"></span>
+                <Link href="/faq" className="hover:underline transition-all duration-200">FAQ</Link>
+              </li>
             </ul>
           </div>
 

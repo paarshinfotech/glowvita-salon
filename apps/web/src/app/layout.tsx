@@ -58,6 +58,7 @@ export default function RootLayout({
     '/support',
     '/about',
     '/contact',
+    '/faq',
     '/privacy-policy',
     '/return-policy',
     '/terms-and-conditions',

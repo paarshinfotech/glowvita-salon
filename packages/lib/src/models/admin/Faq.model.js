@@ -20,6 +20,12 @@ const FaqSchema = new mongoose.Schema({
     type: String,
     trim: true
   },
+  platform: {
+    type: String,
+    enum: ['web', 'crm'],
+    default: 'web',
+    required: true
+  },
   visible: {
     type: Boolean,
     default: true

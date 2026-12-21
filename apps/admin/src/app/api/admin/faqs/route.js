@@ -8,7 +8,12 @@ await _db();
 // GET all FAQs
 export const GET = authMiddlewareAdmin(async (req) => {
   try {
-    const faqs = await Faq.find({}).sort({ createdAt: -1 });
+    const { searchParams } = new URL(req.url);
+    const platform = searchParams.get('platform');
+    const query = platform && ['web', 'crm'].includes(platform.toLowerCase())
+      ? { platform: platform.toLowerCase() }
+      : {};
+    const faqs = await Faq.find(query).sort({ createdAt: -1 });
     return NextResponse.json(faqs, { status: 200 });
   } catch (error) {
     console.error('Error fetching FAQs:', error);
