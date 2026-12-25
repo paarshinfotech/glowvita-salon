@@ -447,19 +447,17 @@ async function urlToDataUrl(src: string): Promise<string> {
   try {
     return await tryFetch(normalizedSrc);
   } catch {
-      if (normalizedSrc.includes("/uploads/") || src.includes("/uploads/")) {
-        try {
-          const proxyUrl = `/api/local-image?url=${encodeURIComponent(absUrl)}`;
-          const proxyUrl = `/api/local-image?url=${encodeURIComponent(normalizedSrc)}`;
-          return await tryFetch(proxyUrl);
-        } catch {
-          // Fall through
-        }
+    if (normalizedSrc.includes("/uploads/") || src.includes("/uploads/")) {
+      try {
+        const proxyUrl = `/api/local-image?url=${encodeURIComponent(normalizedSrc)}`;
+        return await tryFetch(proxyUrl);
+      } catch {
+        // Fall through
       }
-      return absUrl;
-      return normalizedSrc;
     }
+    return normalizedSrc;
   }
+}
 
   async function preloadJsonImages(json: any): Promise<any> {
     if (!json) return json;
